@@ -45,9 +45,11 @@ workflows:
 
       - name: Build signed IPA
         script: |
+          set -o pipefail
+          mkdir -p "$CM_BUILD_DIR/build-logs"
           xcode-project build-ipa \
             --workspace "$CM_BUILD_DIR/ios/$XCODE_WORKSPACE" \
-            --scheme "$XCODE_SCHEME"
+            --scheme "$XCODE_SCHEME" 2>&1 | tee "$CM_BUILD_DIR/build-logs/build-ipa.log"
 
       - name: Upload to App Store Connect (TestFlight)
         script: |
@@ -61,4 +63,5 @@ workflows:
 
     artifacts:
       - build/ios/ipa/*.ipa
+      - build-logs/*.log
       - /tmp/xcodebuild_logs/*.log
