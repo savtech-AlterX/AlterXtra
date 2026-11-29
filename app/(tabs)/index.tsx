@@ -103,19 +103,18 @@ export default function Home() {
               style={styles.iconBoxSmall}
               onPress={() => router.push('/alter-xtra')}
               accessibilityRole="button"
-              accessibilityLabel="Alter-Xtra, coming soon"
+              accessibilityLabel="Open Alter-Xtra premium membership"
             >
               <MaterialCommunityIcons name="crown-outline" size={16} color={colors.glow} style={iconGlow} />
               <Text style={styles.iconBoxLabel}>XTRA</Text>
             </Pressable>
-            <Text style={styles.xtraSoonLabel}>COMING SOON</Text>
           </View>
         </View>
       </View>
 
       <View>
         <Text style={styles.welcome}>
-          {identity?.name ? `Welcome back, ${identity.name}` : 'Welcome back'}
+          {identity?.name ? `Good evening, ${identity.name}` : 'Good evening'}
         </Text>
         {!!identity?.archetype && (
           <Text style={[typography.cardTitle, styles.archetype]}>
@@ -248,13 +247,6 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
   xtraWrap: {
     alignItems: 'center',
     gap: 2,
-  },
-  xtraSoonLabel: {
-    fontFamily: typography.label.fontFamily,
-    fontSize: 6,
-    letterSpacing: 0.5,
-    color: colors.textMuted,
-    textAlign: 'center',
   },
   wordmarkBlock: {
     alignItems: 'center',
