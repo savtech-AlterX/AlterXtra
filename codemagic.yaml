@@ -18,13 +18,15 @@ workflows:
       vars:
         XCODE_WORKSPACE: "AlterXtra.xcworkspace"
         XCODE_SCHEME: "AlterXtra"
-      xcode: latest
+      xcode: 27.2
+      node: 22.13.0
       cocoapods: default
 
     scripts:
       - name: Install dependencies
         script: |
           npm install
+          npx expo install --fix
 
       - name: Generate iOS project
         script: |
