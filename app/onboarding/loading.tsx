@@ -37,7 +37,7 @@ export default function Loading() {
         <View style={styles.barTrack}>
           <Animated.View style={[styles.barFill, { width }]} />
         </View>
-        <Text style={styles.label}>REPROGRAMMING IDENTITY...</Text>
+        <Text style={styles.label}>ENTERING YOUR NEW LIFE</Text>
       </View>
     </HudScreen>
   );
