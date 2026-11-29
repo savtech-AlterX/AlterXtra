@@ -19,7 +19,7 @@ export const archetypes: Archetype[] = [
   { id: 'negotiator', label: 'Negotiator', icon: 'chatbubbles' },
 
   // Fitness & health
-  { id: 'athlete', label: 'Athlete', icon: 'fitness' },
+  { id: 'pro-athlete', label: 'Pro Athlete', icon: 'fitness' },
   { id: 'bodybuilder', label: 'Bodybuilder', icon: 'barbell' },
   { id: 'runner', label: 'Runner', icon: 'walk' },
   { id: 'yogi', label: 'Yogi', icon: 'flower' },
