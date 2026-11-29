@@ -3,13 +3,12 @@ const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
 
-// Route app imports of @expo/vector-icons to icon sets backed by local font assets.
-// The upstream package's bundled Fonts directory was causing Metro ENOTDIR errors
-// when copying node_modules assets into the iOS .app bundle.
+// Native builds use local icon components with fonts embedded by expo-font.
+// Web continues to use the stock @expo/vector-icons implementation.
 const localVectorIcons = path.resolve(__dirname, 'src/components/icons.ts');
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (moduleName === '@expo/vector-icons') {
+  if (moduleName === '@expo/vector-icons' && platform !== 'web') {
     return context.resolveRequest(context, localVectorIcons, platform);
   }
 

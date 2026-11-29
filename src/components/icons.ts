@@ -1,18 +1,52 @@
-import createIconSet from '@expo/vector-icons/createIconSet';
+import * as React from 'react';
+import { Platform, Text } from 'react-native';
+import type { TextProps } from 'react-native';
 
-// Keep the official Expo glyph maps and icon component API, but use local font files.
-// Metro no longer needs to copy icon fonts from the nested node_modules Fonts folder.
-const IoniconsGlyphMap = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json');
-const MaterialCommunityIconsGlyphMap = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json');
+type GlyphMap = Record<string, number>;
+type IconProps = TextProps & {
+  name: string;
+  size?: number;
+  color?: string;
+};
+type IconComponent = React.FC<IconProps> & {
+  glyphMap: GlyphMap;
+  font: Record<string, never>;
+};
 
-export const Ionicons = createIconSet(
+const IoniconsGlyphMap: GlyphMap = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json');
+const MaterialCommunityIconsGlyphMap: GlyphMap = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json');
+
+function createLocalIconSet(glyphMap: GlyphMap, fontFamily: string): IconComponent {
+  const Icon: IconComponent = ({ name, size = 12, color = '#000000', style, ...rest }) => {
+    const codePoint = glyphMap[name];
+    if (typeof codePoint !== 'number') return null;
+
+    return React.createElement(
+      Text,
+      {
+        ...rest,
+        style: [{ fontFamily, fontSize: size, color, includeFontPadding: false }, style],
+      },
+      String.fromCodePoint(codePoint)
+    );
+  };
+
+  Icon.glyphMap = glyphMap;
+  // Native fonts are installed by the expo-font config plugin, not loaded as Metro assets.
+  Icon.font = {};
+  return Icon;
+}
+
+export const Ionicons = createLocalIconSet(
   IoniconsGlyphMap,
-  'ionicons',
-  require('../../assets/fonts/Ionicons.ttf')
+  Platform.select({ ios: 'Ionicons', android: 'Ionicons', default: 'Ionicons' }) ?? 'Ionicons'
 );
 
-export const MaterialCommunityIcons = createIconSet(
+export const MaterialCommunityIcons = createLocalIconSet(
   MaterialCommunityIconsGlyphMap,
-  'material-community',
-  require('../../assets/fonts/MaterialCommunityIcons.ttf')
+  Platform.select({
+    ios: 'Material Design Icons',
+    android: 'MaterialCommunityIcons',
+    default: 'Material Design Icons',
+  }) ?? 'Material Design Icons'
 );

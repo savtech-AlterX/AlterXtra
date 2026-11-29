@@ -37,6 +37,15 @@
       "output": "static"
     },
     "plugins": [
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Ionicons.ttf",
+            "./assets/fonts/MaterialCommunityIcons.ttf"
+          ]
+        }
+      ],
       "expo-router",
       "expo-video",
       [
