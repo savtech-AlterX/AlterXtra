@@ -49,3 +49,6 @@ yarn-error.*
 credentials/
 credentials.json
 
+# Generated from @expo/vector-icons during npm install (keep binaries out of Git).
+/assets/fonts/Ionicons.ttf
+/assets/fonts/MaterialCommunityIcons.ttf
