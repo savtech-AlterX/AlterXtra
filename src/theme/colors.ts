@@ -52,7 +52,7 @@ function neon(glow: string, glowStrong: string, accent: string): Palette {
 
 const navy = neon('#5d84b8', '#9db8dc', '#4a7db0');
 // Pure electric blue — no teal/cyan tint
-const blue = neon('#2b6cff', '#6b9fff', '#2455ff');
+const blue = neon('#176BFF', '#70A7FF', '#1557F0');
 const purple = neon('#a164f7', '#c49cfc', '#c74cf0');
 const pink = neon('#f65aae', '#fc9ccf', '#f0426e');
 const green = neon('#3eea86', '#7efcb2', '#22c96e');
