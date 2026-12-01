@@ -110,6 +110,8 @@ export type Goal = {
   targetDate: string;
   steps: GoalStep[];
   consequence?: string;
+  // Checked-out overdue goals leave active screens but remain in history.
+  dismissedAt?: string;
 };
 
 export type LogEntry = {
