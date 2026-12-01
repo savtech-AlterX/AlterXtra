@@ -49,7 +49,7 @@ function StepRow({
   );
 }
 
-function PrimaryGoalCard({ goal, number, overdue, onToggleStep, onEdit, onExtend }: { goal: Goal; number: number; overdue: boolean; onToggleStep: (i: number) => void; onEdit: () => void; onExtend: () => void }) {
+function PrimaryGoalCard({ goal, number, overdue, onToggleStep, onEdit, onExtend, onCheckOut }: { goal: Goal; number: number; overdue: boolean; onToggleStep: (i: number) => void; onEdit: () => void; onExtend: () => void; onCheckOut: () => void }) {
   const { colors, typography, iconGlow } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
   const { total, done, pct } = progress(goal);
@@ -84,6 +84,7 @@ function PrimaryGoalCard({ goal, number, overdue, onToggleStep, onEdit, onExtend
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
         <Pressable onPress={onEdit}><Text style={styles.goalLabel}>EDIT</Text></Pressable>
         {overdue && <Pressable onPress={onExtend}><Text style={styles.goalLabel}>EXTEND TIMELINE</Text></Pressable>}
+        {overdue && <Pressable onPress={onCheckOut}><Text style={[styles.goalLabel, { color: colors.danger }]}>CHECK OUT</Text></Pressable>}
       </View>
       {total > 0 && (
         <View style={styles.steps}>
@@ -96,7 +97,7 @@ function PrimaryGoalCard({ goal, number, overdue, onToggleStep, onEdit, onExtend
   );
 }
 
-function SecondaryGoalCard({ goal, number, overdue, onToggleStep, onEdit, onExtend }: { goal: Goal; number: number; overdue: boolean; onToggleStep: (i: number) => void; onEdit: () => void; onExtend: () => void }) {
+function SecondaryGoalCard({ goal, number, overdue, onToggleStep, onEdit, onExtend, onCheckOut }: { goal: Goal; number: number; overdue: boolean; onToggleStep: (i: number) => void; onEdit: () => void; onExtend: () => void; onCheckOut: () => void }) {
   const { colors } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
   const { total, done, pct } = progress(goal);
@@ -106,7 +107,11 @@ function SecondaryGoalCard({ goal, number, overdue, onToggleStep, onEdit, onExte
       <Text style={styles.goalTitle}>{goal.objective}</Text>
       {overdue && <Text style={[styles.goalLabel, { color: colors.danger }]}>OVERDUE</Text>}
       {!!goal.consequence && <Text style={styles.stepsComplete}>CONSEQUENCE · {goal.consequence}</Text>}
-      <View style={{ flexDirection: 'row', gap: 12 }}><Pressable onPress={onEdit}><Text style={styles.goalLabel}>EDIT</Text></Pressable>{overdue && <Pressable onPress={onExtend}><Text style={styles.goalLabel}>EXTEND TIMELINE</Text></Pressable>}</View>
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <Pressable onPress={onEdit}><Text style={styles.goalLabel}>EDIT</Text></Pressable>
+        {overdue && <Pressable onPress={onExtend}><Text style={styles.goalLabel}>EXTEND TIMELINE</Text></Pressable>}
+        {overdue && <Pressable onPress={onCheckOut}><Text style={[styles.goalLabel, { color: colors.danger }]}>CHECK OUT</Text></Pressable>}
+      </View>
       <Text style={styles.targetValue}>TARGET: {goal.targetDate || '—'}</Text>
       {total > 0 && (
         <>
@@ -128,10 +133,10 @@ export default function Goals() {
   const { colors, typography, iconGlow } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
-  const { data, toggleGoalStep, updateGoal } = useAppData();
+  const { data, toggleGoalStep, extendGoal, dismissGoal } = useAppData();
   const winFlash = useWinFlash();
 
-  const activeGoals = data.goals.filter((goal) => !isGoalComplete(goal));
+  const activeGoals = data.goals.filter((goal) => !goal.dismissedAt && !isGoalComplete(goal));
   const primary = activeGoals.length > 0 ? activeGoals[activeGoals.length - 1] : null;
   const secondary = activeGoals.length > 1 ? activeGoals.slice(0, -1) : [];
 
@@ -169,7 +174,7 @@ export default function Goals() {
       )}
 
       {primary && (
-        <PrimaryGoalCard goal={primary} number={activeGoals.indexOf(primary) + 1} overdue={!!primary.targetDate && new Date(`${primary.targetDate}T23:59:59`) < new Date()} onEdit={() => router.push({ pathname: '/goals/new', params: { id: primary.id } })} onExtend={() => updateGoal(primary.id, primary.objective, new Date(new Date(`${primary.targetDate}T12:00:00`).getTime() + 7 * 86400000).toISOString().slice(0,10), primary.steps.map((x) => x.text), primary.consequence)} onToggleStep={(i) => handleToggleStep(primary, i)} />
+        <PrimaryGoalCard goal={primary} number={activeGoals.indexOf(primary) + 1} overdue={!!primary.targetDate && new Date(`${primary.targetDate}T23:59:59`) < new Date()} onEdit={() => router.push({ pathname: '/goals/new', params: { id: primary.id } })} onExtend={() => extendGoal(primary.id, new Date(new Date(`${primary.targetDate}T12:00:00`).getTime() + 7 * 86400000).toISOString().slice(0,10))} onCheckOut={() => dismissGoal(primary.id)} onToggleStep={(i) => handleToggleStep(primary, i)} />
       )}
 
       <View style={styles.header}>
@@ -196,7 +201,7 @@ export default function Goals() {
       )}
 
       {secondary.map((goal) => (
-        <SecondaryGoalCard key={goal.id} goal={goal} number={activeGoals.indexOf(goal) + 1} overdue={!!goal.targetDate && new Date(`${goal.targetDate}T23:59:59`) < new Date()} onEdit={() => router.push({ pathname: '/goals/new', params: { id: goal.id } })} onExtend={() => updateGoal(goal.id, goal.objective, new Date(new Date(`${goal.targetDate}T12:00:00`).getTime() + 7 * 86400000).toISOString().slice(0,10), goal.steps.map((x) => x.text), goal.consequence)} onToggleStep={(i) => handleToggleStep(goal, i)} />
+        <SecondaryGoalCard key={goal.id} goal={goal} number={activeGoals.indexOf(goal) + 1} overdue={!!goal.targetDate && new Date(`${goal.targetDate}T23:59:59`) < new Date()} onEdit={() => router.push({ pathname: '/goals/new', params: { id: goal.id } })} onExtend={() => extendGoal(goal.id, new Date(new Date(`${goal.targetDate}T12:00:00`).getTime() + 7 * 86400000).toISOString().slice(0,10))} onCheckOut={() => dismissGoal(goal.id)} onToggleStep={(i) => handleToggleStep(goal, i)} />
       ))}
     </HudScreen>
   );
