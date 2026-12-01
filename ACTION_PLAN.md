@@ -17,13 +17,13 @@ This is the live checklist for updating the existing Alter X app. Keep the origi
 - [x] Add overdue-goal CHECK OUT behaviour without deleting goal history.
 - [x] Add a dedicated extend-timeline action that preserves goal progress.
 - [x] Hide checked-out goals from active Goals and Home.
-- [ ] Build the Pro Athlete calibration flow (screen details still need to be confirmed against the intended design).
+- [x] Add the Pro Athlete Calibration page with the requested “Why do you want to become this?” paragraph field; save the answer to the identity.
 - [ ] Add the Home speech-bubble “(2)” element and connect it to its intended destination; no messages/inbox route currently exists.
-- [ ] Review the identity icon artwork against the intended question-mark/head and zero-state design references.
+- [ ] Replace the four portrait assets so the question mark forms the head/face as in the reference; retain the existing non-human mystery icon.
 - [ ] Review remaining Home layout details against the original screenshots/design references.
 
 ## 3. Test the app — IN PROGRESS
-- [x] Run TypeScript validation and the Jest test suite (GitHub CI passed on the code changes).
+- [x] Run TypeScript validation and the Jest test suite (GitHub CI passed after the goal and Pro Athlete calibration changes).
 - [ ] Test goal creation, editing, completion, overdue check-out, timeline extension, and Growth counts.
 - [ ] Test Home navigation, identity selection, photos, and persistence.
 - [ ] Fix any regressions before creating a release build.
