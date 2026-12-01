@@ -12,6 +12,8 @@ This is the live checklist for updating the existing Alter X app. Keep the origi
 ## 2. Implement Alter X.2 changes — IN PROGRESS
 - [x] Keep the existing Home greeting, Quick Notes, membership access, Lifestyle Reprogramming, and “build your reality” copy.
 - [x] Keep “ENTERING YOUR NEW LIFE” on the onboarding loading screen.
+- [x] Set the installed app display name to “Alter X”.
+- [x] Remove unrequested rotating Home banners to keep the screen restrained and uncluttered.
 - [x] Keep Pro Athlete as an available identity archetype.
 - [x] Confirm goal creation/editing, multiple goals, optional consequence, photo thumbnail viewing, Log Book, Limited Beliefs, and Growth features already exist.
 - [x] Add overdue-goal CHECK OUT behaviour without deleting goal history.
