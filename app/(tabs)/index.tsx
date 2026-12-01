@@ -87,6 +87,10 @@ export default function Home() {
           <Text style={styles.wordmarkSubtitle}>IDENTITY TRANSFORMATION</Text>
         </View>
         <View style={styles.rightIcons}>
+          <View style={styles.messageIndicator} accessibilityRole="text" accessibilityLabel="Messages, 2">
+            <Ionicons name="chatbubble-ellipses-outline" size={16} color={colors.glow} style={iconGlow} />
+            <Text style={styles.messageCount}>(2)</Text>
+          </View>
           <Pressable
             style={styles.iconBoxSmall}
             onPress={() => router.push('/limited-beliefs')}
@@ -225,6 +229,19 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
   rightIcons: {
     flexDirection: 'row',
     gap: 6,
+  },
+  messageIndicator: {
+    height: 44,
+    minWidth: 38,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  messageCount: {
+    fontFamily: typography.label.fontFamily,
+    fontSize: 9,
+    color: colors.glow,
   },
   iconBoxSmall: {
     width: 40,
