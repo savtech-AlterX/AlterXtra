@@ -8,6 +8,7 @@ export type Identity = {
   name: string;
   email?: string;
   createdAt?: string;
+  proAthleteWhy?: string;
 };
 
 // What's been filled in so far on the onboarding screens, before there's a
