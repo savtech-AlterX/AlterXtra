@@ -20,7 +20,8 @@ This is the live checklist for updating the existing Alter X app. Keep the origi
 - [x] Add a dedicated extend-timeline action that preserves goal progress.
 - [x] Hide checked-out goals from active Goals and Home.
 - [x] Add the Pro Athlete Calibration page with the requested “Why do you want to become this?” paragraph field; save the answer to the identity.
-- [ ] Add the Home speech-bubble “(2)” element and connect it to its intended destination; no messages/inbox route currently exists.
+- [x] Add the Home speech-bubble “(2)” visual indicator (no bell icon).
+- [ ] Connect the Home speech-bubble indicator to its intended destination; no messages/inbox route currently exists, so do not invent a destination.
 - [ ] Replace the four portrait assets so the question mark forms the head/face as in the reference; retain the existing non-human mystery icon.
 - [ ] Review remaining Home layout details against the original screenshots/design references.
 
