@@ -22,8 +22,8 @@ This is the live checklist for updating the existing Alter X app. Keep the origi
 - [ ] Review the identity icon artwork against the intended question-mark/head and zero-state design references.
 - [ ] Review remaining Home layout details against the original screenshots/design references.
 
-## 3. Test the app
-- [ ] Run TypeScript validation and the Jest test suite.
+## 3. Test the app — IN PROGRESS
+- [x] Run TypeScript validation and the Jest test suite (GitHub CI passed on the code changes).
 - [ ] Test goal creation, editing, completion, overdue check-out, timeline extension, and Growth counts.
 - [ ] Test Home navigation, identity selection, photos, and persistence.
 - [ ] Fix any regressions before creating a release build.
