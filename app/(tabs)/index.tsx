@@ -71,7 +71,7 @@ export default function Home() {
   const { settings } = useSettings();
   const { theme } = useThemeControls();
   const identity = data.identity;
-  const activeGoals = data.goals.filter((goal) => !isGoalComplete(goal));
+  const activeGoals = data.goals.filter((goal) => !goal.dismissedAt && !isGoalComplete(goal));
   const primaryGoal = activeGoals.length > 0 ? activeGoals[activeGoals.length - 1] : null;
 
   return (
