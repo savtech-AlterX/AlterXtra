@@ -16,7 +16,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.alterxtra.app
       vars:
-        XCODE_SCHEME: "AlterXtra"
+        XCODE_SCHEME: "AlterX"
       xcode: latest
       cocoapods: default
 
