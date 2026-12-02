@@ -89,14 +89,6 @@ export default function Calendar() {
       });
     });
 
-    data.journalEntries.forEach((e) => {
-      push(dateKeyFrom(e.date, e.createdAt), {
-        key: `journal-${e.id}`,
-        icon: 'book',
-        color: colors.glow,
-        label: e.title?.trim() || 'Diary entry',
-      });
-    });
     data.logEntries.forEach((e) => {
       push(localDateKey(new Date(e.createdAt)), {
         key: `log-${e.id}`,
