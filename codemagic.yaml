@@ -30,7 +30,9 @@ workflows:
           set -euo pipefail
           ALTERX_NATIVE_BUILD=1 npx expo prebuild --platform ios --clean
           echo "Generated iOS project files:"
-          find ios -maxdepth 2 \\( -name "*.xcodeproj" -o -name "*.xcworkspace" -o -name "Podfile" \\) -print
+          find ios -maxdepth 2 -name "*.xcodeproj" -print
+          find ios -maxdepth 2 -name "*.xcworkspace" -print
+          find ios -maxdepth 2 -name "Podfile" -print
 
       - name: Install CocoaPods
         script: |
