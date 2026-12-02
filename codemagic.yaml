@@ -28,7 +28,7 @@ workflows:
 
       - name: Generate iOS project
         script: |
-          npx expo prebuild --platform ios --clean
+          ALTERX_NATIVE_BUILD=1 npx expo prebuild --platform ios --clean
 
       - name: Install CocoaPods
         script: |
