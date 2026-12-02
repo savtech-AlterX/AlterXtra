@@ -7,6 +7,7 @@ import { CloseToHome } from '../src/components/CloseToHome';
 import { EmptyState } from '../src/components/EmptyState';
 import { GlowCard } from '../src/components/GlowCard';
 import { GlowButton } from '../src/components/GlowButton';
+import { HudTextInput } from '../src/components/HudTextInput';
 import { HudScreen } from '../src/components/HudScreen';
 import { useAppData } from '../src/store/AppDataContext';
 import { useAppTheme, useThemedStyles } from '../src/theme/useAppTheme';
@@ -45,8 +46,7 @@ type DayItem = {
 export default function Calendar() {
   const { colors, typography, iconGlow } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
-  const { data, deleteCalendarEntry } = useAppData();
-  const router = useRouter();
+  const { data, addCalendarEntry, deleteCalendarEntry } = useAppData();
 
   const todayKey = localDateKey(new Date());
   const [cursor, setCursor] = useState(() => {
@@ -54,6 +54,9 @@ export default function Calendar() {
     return new Date(n.getFullYear(), n.getMonth(), 1);
   });
   const [selectedKey, setSelectedKey] = useState(todayKey);
+  const [showComposer, setShowComposer] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newNotes, setNewNotes] = useState('');
 
   // Today's cell reads as a live sensor, not a static marker — a slow
   // breathing ring rather than a fixed border.
@@ -237,12 +240,51 @@ export default function Calendar() {
         <View pointerEvents="none" style={[styles.cornerBracket, styles.cornerBR]} />
       </View>
 
-      <GlowButton
-        label="ADD TO CALENDAR"
-        variant="outline"
-        icon={<Ionicons name="add" size={16} color={colors.glow} style={iconGlow} />}
-        onPress={() => router.push({ pathname: '/calendar/new', params: { date: selectedKey } })}
-      />
+      {!showComposer ? (
+        <GlowButton
+          label="ADD TO CALENDAR"
+          variant="outline"
+          icon={<Ionicons name="add" size={16} color={colors.glow} style={iconGlow} />}
+          onPress={() => setShowComposer(true)}
+        />
+      ) : (
+        <GlowCard style={styles.composer}>
+          <Text style={typography.label}>NEW EVENT · {selectedKey}</Text>
+          <HudTextInput
+            value={newTitle}
+            onChangeText={setNewTitle}
+            placeholder="What are you planning?"
+            accessibilityLabel="Calendar event title"
+          />
+          <HudTextInput
+            value={newNotes}
+            onChangeText={setNewNotes}
+            placeholder="Notes · optional"
+            accessibilityLabel="Calendar event notes"
+            multiline
+          />
+          <GlowButton
+            label="SAVE TO CALENDAR"
+            onPress={() => {
+              if (!newTitle.trim()) return;
+              addCalendarEntry(selectedKey, newTitle.trim(), newNotes);
+              setNewTitle('');
+              setNewNotes('');
+              setShowComposer(false);
+            }}
+            disabled={!newTitle.trim()}
+          />
+          <GlowButton
+            label="CANCEL"
+            variant="outline"
+            onPress={() => {
+              setNewTitle('');
+              setNewNotes('');
+              setShowComposer(false);
+            }}
+          />
+        </GlowCard>
+      )}
 
       <View style={styles.selectedHeader}>
         <View style={styles.selectedHeaderBar} />
