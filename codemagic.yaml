@@ -16,7 +16,6 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.alterxtra.app
       vars:
-        XCODE_WORKSPACE: "AlterXtra.xcworkspace"
         XCODE_SCHEME: "AlterXtra"
       xcode: latest
       cocoapods: default
@@ -28,12 +27,19 @@ workflows:
 
       - name: Generate iOS project
         script: |
+          set -euo pipefail
           ALTERX_NATIVE_BUILD=1 npx expo prebuild --platform ios --clean
+          echo "Generated iOS project files:"
+          find ios -maxdepth 2 \\( -name "*.xcodeproj" -o -name "*.xcworkspace" -o -name "Podfile" \\) -print
 
       - name: Install CocoaPods
         script: |
-          cd ios
-          pod install
+          set -o pipefail
+          mkdir -p "$CM_BUILD_DIR/build-logs"
+          cd "$CM_BUILD_DIR/ios"
+          pod install --verbose 2>&1 | tee "$CM_BUILD_DIR/build-logs/pod-install.log"
+          echo "Workspace files after CocoaPods:"
+          find "$CM_BUILD_DIR/ios" -maxdepth 1 -name "*.xcworkspace" -print
 
       - name: Set NODE_BINARY for Xcode scripts
         script: |
@@ -47,8 +53,16 @@ workflows:
         script: |
           set -o pipefail
           mkdir -p "$CM_BUILD_DIR/build-logs"
+          WORKSPACE_PATH="$(find "$CM_BUILD_DIR/ios" -maxdepth 1 -name "*.xcworkspace" -print -quit)"
+          if [ -z "$WORKSPACE_PATH" ]; then
+            echo "ERROR: CocoaPods did not create an Xcode workspace."
+            echo "Contents of ios directory:"
+            ls -la "$CM_BUILD_DIR/ios"
+            exit 1
+          fi
+          echo "Building workspace: $WORKSPACE_PATH"
           xcode-project build-ipa \
-            --workspace "$CM_BUILD_DIR/ios/$XCODE_WORKSPACE" \
+            --workspace "$WORKSPACE_PATH" \
             --scheme "$XCODE_SCHEME" 2>&1 | tee "$CM_BUILD_DIR/build-logs/build-ipa.log"
 
       - name: Upload to App Store Connect (TestFlight)
