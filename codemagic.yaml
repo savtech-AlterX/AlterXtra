@@ -23,7 +23,27 @@ workflows:
     scripts:
       - name: Install dependencies
         script: |
-          npm install
+          set -euo pipefail
+          npm config set fetch-retries 5
+          npm config set fetch-retry-mintimeout 20000
+          npm config set fetch-retry-maxtimeout 120000
+          npm config set fetch-timeout 300000
+          npm config set maxsockets 5
+
+          # Install exactly from the committed lockfile; retry transient registry timeouts.
+          for attempt in 1 2 3; do
+            if npm ci --prefer-offline --no-audit --no-fund; then
+              echo "Dependencies installed successfully."
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "npm install attempt $attempt failed; retrying in $((attempt * 20)) seconds..."
+              sleep $((attempt * 20))
+            fi
+          done
+
+          echo "ERROR: npm ci failed after 3 attempts."
+          exit 1
 
       - name: Generate iOS project
         script: |
