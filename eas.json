@@ -18,6 +18,9 @@
     "production": {
       "autoIncrement": true,
       "channel": "production",
+      "env": {
+        "ALTERX_NATIVE_BUILD": "1"
+      },
       "android": {
         "buildType": "app-bundle"
       }
