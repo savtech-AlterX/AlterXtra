@@ -444,6 +444,9 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
       borderRadius: 2,
       backgroundColor: colors.glow,
     },
+    composer: {
+      gap: 12,
+    },
     itemsList: {
       gap: 10,
     },
