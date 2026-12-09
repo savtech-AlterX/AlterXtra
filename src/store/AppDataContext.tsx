@@ -91,6 +91,8 @@ type AppDataContextValue = {
   addFutureSelfVideoReply: (id: string, replyVideoUri: string) => void;
   addGoal: (objective: string, targetDate: string, steps: string[], consequence?: string) => void;
   updateGoal: (goalId: string, objective: string, targetDate: string, steps: string[], consequence?: string) => void;
+  extendGoal: (goalId: string, targetDate: string) => void;
+  dismissGoal: (goalId: string) => void;
   deleteGoal: (goalId: string) => void;
   toggleGoalStep: (goalId: string, stepIndex: number) => void;
   addLogEntry: (aligned: boolean, proof: string, correction: string) => void;
@@ -340,6 +342,24 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     updateActiveProfile((p) => ({ ...p, goals: p.goals.map((g) => g.id === goalId ? { ...g, objective, targetDate, steps: steps.map((text, i) => ({ text, done: g.steps[i]?.text === text ? g.steps[i].done : false })), consequence: consequence.trim() || undefined } : g) }));
   }, [updateActiveProfile]);
 
+  const extendGoal = useCallback((goalId: string, targetDate: string) => {
+    updateActiveProfile((p) => ({
+      ...p,
+      goals: p.goals.map((g) => g.id === goalId
+        ? { ...g, targetDate, dismissedAt: undefined }
+        : g),
+    }));
+  }, [updateActiveProfile]);
+
+  const dismissGoal = useCallback((goalId: string) => {
+    updateActiveProfile((p) => ({
+      ...p,
+      goals: p.goals.map((g) => g.id === goalId
+        ? { ...g, dismissedAt: new Date().toISOString() }
+        : g),
+    }));
+  }, [updateActiveProfile]);
+
   const deleteGoal = useCallback((goalId: string) => {
     updateActiveProfile((p) => ({ ...p, goals: p.goals.filter((g) => g.id !== goalId) }));
   }, [updateActiveProfile]);
@@ -542,6 +562,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       addFutureSelfVideoReply,
       addGoal,
       updateGoal,
+      extendGoal,
+      dismissGoal,
       deleteGoal,
       toggleGoalStep,
       addLogEntry,
@@ -579,6 +601,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       addFutureSelfVideoReply,
       addGoal,
       updateGoal,
+      extendGoal,
+      dismissGoal,
       deleteGoal,
       toggleGoalStep,
       addLogEntry,

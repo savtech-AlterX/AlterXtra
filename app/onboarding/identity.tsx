@@ -46,11 +46,16 @@ export default function ChooseIdentity() {
     if (mode === 'add') {
       // Adding an additional identity, not editing the active one or
       // finishing first-run onboarding — a brand-new, empty profile.
-      addIdentity(identity);
-      router.replace('/(tabs)');
+      const createdIdentityId = addIdentity(identity);
+      if (!createdIdentityId) return;
+      if (label === 'Pro Athlete') {
+        router.push({ pathname: '/onboarding/pro-athlete-calibration', params: { mode: 'add' } });
+      } else {
+        router.replace('/(tabs)');
+      }
     } else {
       setIdentity(identity);
-      router.push('/onboarding/loading');
+      router.push(label === 'Pro Athlete' ? '/onboarding/pro-athlete-calibration' : '/onboarding/loading');
     }
   }
 
