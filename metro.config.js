@@ -3,20 +3,13 @@ const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
 
-// Native builds use local icon components and locally bundled fonts.
-// Redirect the package root AND any internal font/glyphmap paths: otherwise
-// Metro can still collect @expo/vector-icons' original Fonts directory as
-// an app asset even when the package root is aliased.
+// Use the local icon implementation for the app's root @expo/vector-icons
+// import on native. Do not redirect package-internal paths: those are distinct
+// modules and must not be resolved to this component.
 const localVectorIcons = path.resolve(__dirname, 'src/components/icons.ts');
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  const isVectorIconsModule =
-    moduleName === '@expo/vector-icons' ||
-    moduleName.startsWith('@expo/vector-icons/') ||
-    moduleName === 'react-native-vector-icons' ||
-    moduleName.startsWith('react-native-vector-icons/');
-
-  if (isVectorIconsModule && platform !== 'web') {
+  if (moduleName === '@expo/vector-icons' && platform !== 'web') {
     return context.resolveRequest(context, localVectorIcons, platform);
   }
 
