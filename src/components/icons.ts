@@ -13,8 +13,10 @@ type IconComponent = React.FC<IconProps> & {
   font: Record<string, never>;
 };
 
-const IoniconsGlyphMap: GlyphMap = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json');
-const MaterialCommunityIconsGlyphMap: GlyphMap = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json');
+// Copy the glyph maps into src/generated during postinstall so Metro never
+// treats the @expo/vector-icons package directory as an app asset directory.
+const IoniconsGlyphMap: GlyphMap = require('../generated/icon-glyphmaps/Ionicons.json');
+const MaterialCommunityIconsGlyphMap: GlyphMap = require('../generated/icon-glyphmaps/MaterialCommunityIcons.json');
 
 function createLocalIconSet(glyphMap: GlyphMap, fontFamily: string): IconComponent {
   const Icon: IconComponent = ({ name, size = 12, color = '#000000', style, ...rest }) => {
