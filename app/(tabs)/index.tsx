@@ -3,11 +3,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { FreshStartBanner } from '../../src/components/FreshStartBanner';
 import { GlowCard } from '../../src/components/GlowCard';
 import { GoalCountdownBar } from '../../src/components/GoalCountdownBar';
 import { HudScreen } from '../../src/components/HudScreen';
-import { IdentityVoiceNudge } from '../../src/components/IdentityVoiceNudge';
 import { IdentityMarkRing } from '../../src/components/IdentityMarkRing';
 import { LimitedBeliefsIntro } from '../../src/components/LimitedBeliefsIntro';
 
@@ -71,7 +69,7 @@ export default function Home() {
   const { settings } = useSettings();
   const { theme } = useThemeControls();
   const identity = data.identity;
-  const activeGoals = data.goals.filter((goal) => !isGoalComplete(goal));
+  const activeGoals = data.goals.filter((goal) => !goal.dismissedAt && !isGoalComplete(goal));
   const primaryGoal = activeGoals.length > 0 ? activeGoals[activeGoals.length - 1] : null;
 
   return (
@@ -89,6 +87,10 @@ export default function Home() {
           <Text style={styles.wordmarkSubtitle}>IDENTITY TRANSFORMATION</Text>
         </View>
         <View style={styles.rightIcons}>
+          <View style={styles.messageIndicator} accessibilityRole="text" accessibilityLabel="Messages, 2">
+            <Ionicons name="chatbubble-ellipses-outline" size={16} color={colors.glow} style={iconGlow} />
+            <Text style={styles.messageCount}>(2)</Text>
+          </View>
           <Pressable
             style={styles.iconBoxSmall}
             onPress={() => router.push('/limited-beliefs')}
@@ -123,8 +125,6 @@ export default function Home() {
         )}
       </View>
 
-      <FreshStartBanner />
-      <IdentityVoiceNudge />
 
       {settings.showGoalBarOnHome && primaryGoal && <GoalCountdownBar goal={primaryGoal} />}
 
@@ -229,6 +229,19 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
   rightIcons: {
     flexDirection: 'row',
     gap: 6,
+  },
+  messageIndicator: {
+    height: 44,
+    minWidth: 38,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  messageCount: {
+    fontFamily: typography.label.fontFamily,
+    fontSize: 9,
+    color: colors.glow,
   },
   iconBoxSmall: {
     width: 40,

@@ -30,7 +30,7 @@ function formatDate(iso: string) {
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-function JournalEntryCard({ entry }: { entry: JournalEntry }) {
+function JournalEntryCard({ entry, onAddToCalendar }: { entry: JournalEntry; onAddToCalendar: (entry: JournalEntry) => void }) {
   const styles = useThemedStyles(makeStyles);
   return (
     <GlowCard style={styles.entry}>
@@ -39,6 +39,12 @@ function JournalEntryCard({ entry }: { entry: JournalEntry }) {
       </Text>
       {!!entry.title && <Text style={styles.entryTitle}>{entry.title}</Text>}
       <Text style={styles.entryBody}>{entry.body}</Text>
+      <GlowButton
+        label="ADD TO CALENDAR"
+        variant="outline"
+        onPress={() => onAddToCalendar(entry)}
+        style={styles.calendarButton}
+      />
     </GlowCard>
   );
 }
@@ -46,7 +52,7 @@ function JournalEntryCard({ entry }: { entry: JournalEntry }) {
 export default function Journal() {
   const { colors, typography, iconGlow } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
-  const { data, addJournalEntry } = useAppData();
+  const { data, addJournalEntry, addCalendarEntry } = useAppData();
 
   // The journal is a record you come back to read, so the record is what the
   // screen opens on. Writing is an action you choose, not a blank form the
@@ -160,7 +166,14 @@ export default function Journal() {
             />
           )
         }
-        renderItem={({ item }) => <JournalEntryCard entry={item} />}
+        renderItem={({ item }) => (
+          <JournalEntryCard
+            entry={item}
+            onAddToCalendar={(entry) =>
+              addCalendarEntry(entry.date, entry.title?.trim() || 'Diary entry', entry.body)
+            }
+          />
+        )}
       />
     </HudScreen>
   );
@@ -222,5 +235,8 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
       color: colors.textPrimary,
       fontSize: 15,
       lineHeight: 21,
+    },
+    calendarButton: {
+      marginTop: 8,
     },
   });
