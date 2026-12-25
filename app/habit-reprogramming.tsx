@@ -2,11 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Swipeable } from 'react-native-gesture-handler';
 import { GlowButton } from '../src/components/GlowButton';
 import { GlowCard } from '../src/components/GlowCard';
 import { HudScreen } from '../src/components/HudScreen';
 import { HudTextInput } from '../src/components/HudTextInput';
 import { StackHeader } from '../src/components/StackHeader';
+import { confirmDestructive } from '../src/lib/confirm';
 import { FREE_HABIT_LIMIT, habitLimitReached } from '../src/lib/entitlements';
 import { hasCheckedInToday, successRate } from '../src/lib/habitCheckIns';
 import { useAppData } from '../src/store/AppDataContext';
@@ -98,7 +100,7 @@ export default function HabitReprogramming() {
   const { colors, typography } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
-  const { data, addHabitReprogram, addHabitCheckIn } = useAppData();
+  const { data, addHabitReprogram, deleteHabitReprogram, addHabitCheckIn } = useAppData();
   const winFlash = useWinFlash();
   const [trigger, setTrigger] = useState('');
   const [oldHabit, setOldHabit] = useState('');
@@ -200,14 +202,32 @@ export default function HabitReprogramming() {
           </View>
         }
         renderItem={({ item }) => (
-          <ReprogrammedHabitCard
-            habit={item}
-            checkIns={data.habitCheckIns}
-            onCheckIn={(followedThrough) => {
-              addHabitCheckIn(item.id, followedThrough);
-              if (followedThrough) winFlash();
-            }}
-          />
+          <Swipeable
+            overshootRight={false}
+            renderRightActions={() => (
+              <Pressable
+                style={styles.deleteAction}
+                onPress={() =>
+                  confirmDestructive('Delete habit?', 'This habit will be removed. Past check-ins stay in your history.', 'Delete', () =>
+                    deleteHabitReprogram(item.id)
+                  )
+                }
+                accessibilityRole="button"
+                accessibilityLabel={`Delete habit: ${item.trigger}`}
+              >
+                <Text style={styles.deleteActionText}>DELETE</Text>
+              </Pressable>
+            )}
+          >
+            <ReprogrammedHabitCard
+              habit={item}
+              checkIns={data.habitCheckIns}
+              onCheckIn={(followedThrough) => {
+                addHabitCheckIn(item.id, followedThrough);
+                if (followedThrough) winFlash();
+              }}
+            />
+          </Swipeable>
         )}
       />
     </HudScreen>
@@ -251,6 +271,20 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     color: colors.glow,
     fontSize: 12,
     letterSpacing: 1,
+  },
+  deleteAction: {
+    width: 86,
+    marginLeft: 8,
+    borderRadius: 14,
+    backgroundColor: colors.danger,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteActionText: {
+    fontFamily: typography.label.fontFamily,
+    fontSize: 9,
+    letterSpacing: 1,
+    color: '#ffffff',
   },
   entry: {
     gap: 6,
