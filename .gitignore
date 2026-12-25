@@ -52,3 +52,6 @@ credentials.json
 # Generated from @expo/vector-icons during npm install (keep binaries out of Git).
 /assets/fonts/Ionicons.ttf
 /assets/fonts/MaterialCommunityIcons.ttf
+
+# rebuilt on install by scripts/copy-vector-icon-fonts.js
+src/generated/
