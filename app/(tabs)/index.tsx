@@ -1,4 +1,4 @@
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React from 'react';
@@ -7,6 +7,7 @@ import { GlowCard } from '../../src/components/GlowCard';
 import { GoalCountdownBar } from '../../src/components/GoalCountdownBar';
 import { HudScreen } from '../../src/components/HudScreen';
 import { IdentityMarkRing } from '../../src/components/IdentityMarkRing';
+import { NeonIcon } from '../../src/components/NeonIcon';
 import { LimitedBeliefsIntro } from '../../src/components/LimitedBeliefsIntro';
 
 const LIMITED_BELIEFS_INTRO_ENABLED = false;
@@ -27,11 +28,10 @@ function IconBox({
   label: string;
   onPress?: () => void;
 }) {
-  const { colors, typography, iconGlow } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
   return (
     <Pressable style={styles.iconBox} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
-      <Ionicons name={icon} size={17} color={colors.glow} style={iconGlow} />
+      <NeonIcon name={icon} size={17} />
       <Text style={styles.iconBoxLabel}>{label}</Text>
     </Pressable>
   );
@@ -48,11 +48,10 @@ function GridCard({
   subtitle: string;
   onPress: () => void;
 }) {
-  const { colors, typography, iconGlow } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
   return (
     <GlowCard containerStyle={styles.gridCardContainer} style={styles.gridCard} onPress={onPress}>
-      <Ionicons name={icon} size={18} color={colors.glow} style={iconGlow} />
+      <NeonIcon name={icon} size={20} />
       <Text style={styles.gridTitle}>{title}</Text>
       <Text style={styles.gridSubtitle} numberOfLines={2}>
         {subtitle}
@@ -62,7 +61,7 @@ function GridCard({
 }
 
 export default function Home() {
-  const { colors, typography, iconGlow } = useAppTheme();
+  const { colors, typography } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { data } = useAppData();
@@ -88,7 +87,7 @@ export default function Home() {
         </View>
         <View style={styles.rightIcons}>
           <View style={styles.messageIndicator} accessibilityRole="text" accessibilityLabel="Messages, 2">
-            <Ionicons name="chatbubble-ellipses-outline" size={16} color={colors.glow} style={iconGlow} />
+            <NeonIcon name="chatbubble-ellipses-outline" size={16} />
             <Text style={styles.messageCount}>(2)</Text>
           </View>
           <Pressable
@@ -97,7 +96,7 @@ export default function Home() {
             accessibilityRole="button"
             accessibilityLabel="Limited Beliefs"
           >
-            <Ionicons name="bulb-outline" size={16} color={colors.glow} style={iconGlow} />
+            <NeonIcon name="bulb-outline" size={16} />
             <Text style={styles.iconBoxLabel}>LB</Text>
           </Pressable>
           <View style={styles.xtraWrap}>
@@ -107,7 +106,7 @@ export default function Home() {
               accessibilityRole="button"
               accessibilityLabel="Open Alter-Xtra premium membership"
             >
-              <MaterialCommunityIcons name="crown-outline" size={16} color={colors.glow} style={iconGlow} />
+              <NeonIcon family="material" name="crown-outline" size={16} />
               <Text style={styles.iconBoxLabel}>XTRA</Text>
             </Pressable>
           </View>
@@ -144,7 +143,7 @@ export default function Home() {
           accessibilityRole="button"
           accessibilityLabel="Open Habit Reprogramming"
         >
-          <Ionicons name="arrow-forward" size={16} color={colors.glow} style={iconGlow} />
+          <NeonIcon name="arrow-forward" size={16} />
         </Pressable>
       </GlowCard>
 

@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
@@ -35,7 +34,6 @@ export function LogBookCategoryScreen({ aligned }: { aligned: boolean }) {
             overshootRight={false}
             renderRightActions={() => (
               <Pressable style={styles.deleteAction} onPress={() => deleteLogEntry(item.id)} accessibilityRole="button" accessibilityLabel="Delete log entry">
-                <Ionicons name="trash-outline" size={18} color="#ffffff" />
                 <Text style={styles.deleteText}>DELETE</Text>
               </Pressable>
             )}

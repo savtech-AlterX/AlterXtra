@@ -11,13 +11,11 @@ import { fonts } from '../../src/theme/typography';
 import { useAppTheme, useThemedStyles } from '../../src/theme/useAppTheme';
 import type { AppTheme } from '../../src/theme/useAppTheme';
 
-// A more saturated, deliberately "brand blue" than the default theme's glow
-// accent (#3da8f5) — just for this screen's CONTINUE button, which reads as
-// a touch pale/washed-out at its usual glow-tinted opacity next to a solid
-// fill. Chakra Petch (SIL Open Font License, cleared for commercial use —
+// The app's electric blue as a solid fill, just for this screen's CONTINUE
+// button, which reads as washed-out at the usual glow-tinted opacity. Chakra Petch (SIL Open Font License, cleared for commercial use —
 // see src/theme/typography.ts) instead of the LCD family here specifically,
 // per a request to not have this one button ride on the display font.
-const CONTINUE_BLUE = '#0B84F3';
+const CONTINUE_BLUE = '#176BFF';
 
 // Two rows of two hairstyle variants around a centered 'mystery' card,
 // matching the 5-card reference layout exactly — including its left-to-right

@@ -25,12 +25,12 @@ export function IdentitySessionWidget({
         backgroundColor: '#0a0a0a',
         borderRadius: 20,
         borderWidth: 1,
-        borderColor: active ? '#ff5470' : '#3da8f5',
+        borderColor: active ? '#ff5470' : '#176BFF',
       }}
     >
       <TextWidget
         text={active ? 'STOP' : 'START'}
-        style={{ fontSize: 16, fontWeight: 'bold', color: active ? '#ff5470' : '#3da8f5' }}
+        style={{ fontSize: 16, fontWeight: 'bold', color: active ? '#ff5470' : '#176BFF' }}
       />
       <TextWidget text={subtitle} style={{ fontSize: 11, color: '#9a9a9a', marginTop: 2 }} />
       {streakDays > 0 ? (

@@ -301,7 +301,7 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
   },
   toggleButtonActive: {
     borderColor: colors.glowStrong,
-    backgroundColor: 'rgba(63, 169, 255, 0.1)',
+    backgroundColor: 'rgba(23, 107, 255, 0.1)',
   },
   toggleLabel: {
     fontFamily: typography.label.fontFamily,
