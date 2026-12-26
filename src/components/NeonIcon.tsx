@@ -28,7 +28,9 @@ export function NeonIcon(props: Props) {
       textShadowOffset: { width: 0, height: 0 },
     };
     return (
-      <View style={styles.layer} pointerEvents="none">
+      // The explicit box matters: an absolute view is otherwise measured
+      // against its icon-sized parent, which squeezes the padded glyph.
+      <View style={[styles.layer, { width: size + HALO * 2, height: size + HALO * 2 }]} pointerEvents="none">
         {props.family === 'material' ? (
           <MaterialCommunityIcons name={props.name} size={size} color={color} style={style} />
         ) : (
