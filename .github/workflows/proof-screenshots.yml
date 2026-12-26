@@ -1,0 +1,55 @@
+name: Proof screenshots
+on:
+  push:
+    branches: ['proof/neon-icon-screenshots']
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Generate iOS project
+        run: |
+          ALTERX_NATIVE_BUILD=1 npx expo prebuild --platform ios --clean
+          cd ios && pod install
+          echo "export NODE_BINARY=$(which node)" > .xcode.env.local
+      - name: Boot simulator
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -E 'iPhone 1[67]' | head -1 | grep -oE '[0-9A-F-]{36}')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID"
+      - name: Build and screenshot, before and after
+        run: |
+          mkdir -p proof
+          cp src/components/NeonIcon.tsx /tmp/after.tsx
+          for which in before after; do
+            if [ $which = before ]; then
+              git show origin/claude/optimistic-cori-ke6j41:src/components/NeonIcon.tsx > src/components/NeonIcon.tsx
+            else
+              cp /tmp/after.tsx src/components/NeonIcon.tsx
+            fi
+            xcodebuild -workspace "$(ls -d ios/*.xcworkspace)" -scheme AlterX -configuration Release \
+              -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
+            APP=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)
+            xcrun simctl uninstall "$UDID" com.alterxtra.app || true
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl launch "$UDID" com.alterxtra.app
+            sleep 30
+            xcrun simctl io "$UDID" screenshot proof/$which.png
+          done
+      - name: Save screenshots to this branch
+        run: |
+          git checkout -- .
+          git add -f proof/*.png
+          git -c user.name=proof -c user.email=proof@users.noreply.github.com commit -m "Proof screenshots [skip ci]"
+          git push origin HEAD:proof/neon-icon-screenshots

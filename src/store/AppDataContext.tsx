@@ -130,7 +130,15 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((raw) => {
-        if (!raw) return;
+        // PROOF BRANCH ONLY: a demo identity so a fresh simulator opens Home.
+        if (!raw) {
+          setStore({
+            onboardingDraft: null,
+            activeIdentityId: 'proof',
+            profiles: [{ ...emptyAppData, id: 'proof', identity: { name: 'Sav', archetype: 'Freelancer', icon: 'mystery', createdAt: new Date().toISOString() } }],
+          });
+          return;
+        }
         let parsed: unknown;
         try {
           parsed = JSON.parse(raw);
