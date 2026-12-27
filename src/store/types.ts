@@ -123,6 +123,16 @@ export type LogEntry = {
   correction: string;
 };
 
+// One day's self-reported body numbers. Each field is optional so a day can be
+// filled in as it happens; nothing here is read from the phone or a watch.
+export type BiometricEntry = {
+  date: string; // local YYYY-MM-DD
+  sleepMinutes?: number;
+  steps?: number;
+  recovery?: number; // 1-10
+  energy?: number; // 1-10
+};
+
 export type CalendarEntry = {
   id: string;
   createdAt: string;
@@ -162,6 +172,8 @@ export type AppData = {
   // so years of daily use don't grow this unboundedly; recency is what the
   // stat needs, not full history.
   appOpens: string[];
+  // Optional: data saved before this field existed simply has none.
+  biometrics?: BiometricEntry[];
 };
 
 export const emptyAppData: AppData = {
@@ -202,6 +214,8 @@ export type IdentityProfile = {
   quickNotes: QuickNote[];
   identitySessions: IdentitySession[];
   appOpens: string[];
+  // Optional: data saved before this field existed simply has none.
+  biometrics?: BiometricEntry[];
 };
 
 export function emptyIdentityProfile(id: string, identity: Identity): IdentityProfile {

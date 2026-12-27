@@ -456,6 +456,13 @@ export default function Growth() {
         )}
       </GlowCard>
 
+      <GlowButton
+        label="IDENTITY BIOMETRICS"
+        variant="outline"
+        icon={<Ionicons name="heart-outline" size={16} color={colors.glow} style={iconGlow} />}
+        onPress={() => router.push('/biometrics')}
+      />
+
       <CompletedGoalsCard goals={completedGoals} />
 
       <IdentitySessionCard

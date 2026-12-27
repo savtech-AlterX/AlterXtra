@@ -5,6 +5,7 @@ import {
   Album,
   CalendarEntry,
   AppData,
+  BiometricEntry,
   AppStore,
   emptyAppData,
   emptyAppStore,
@@ -78,6 +79,7 @@ type AppDataContextValue = {
   deleteIdentity: (id: string) => void;
   setOnboardingDraft: (partial: Partial<OnboardingDraft>) => void;
   addJournalEntry: (date: string, title: string, body: string) => void;
+  saveBiometrics: (entry: BiometricEntry) => void;
   addCalendarEntry: (date: string, title: string, notes?: string) => void;
   deleteCalendarEntry: (id: string) => void;
   addFutureSelfLetter: (title: string, body: string, unlockDate?: string) => void;
@@ -275,6 +277,15 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       body,
     };
     updateActiveProfile((p) => ({ ...p, journalEntries: [entry, ...p.journalEntries] }));
+  }, [updateActiveProfile]);
+
+  // Merges into that day's entry, so logging steps later keeps the sleep figure.
+  const saveBiometrics = useCallback((entry: BiometricEntry) => {
+    updateActiveProfile((p) => {
+      const all = p.biometrics ?? [];
+      const merged = { ...all.find((b) => b.date === entry.date), ...entry };
+      return { ...p, biometrics: [merged, ...all.filter((b) => b.date !== entry.date)] };
+    });
   }, [updateActiveProfile]);
 
   const addCalendarEntry = useCallback((date: string, title: string, notes = '') => {
@@ -562,6 +573,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       deleteIdentity,
       setOnboardingDraft,
       addJournalEntry,
+      saveBiometrics,
       addCalendarEntry,
       deleteCalendarEntry,
       addFutureSelfLetter,
@@ -602,6 +614,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       deleteIdentity,
       setOnboardingDraft,
       addJournalEntry,
+      saveBiometrics,
       addCalendarEntry,
       deleteCalendarEntry,
       addFutureSelfLetter,
