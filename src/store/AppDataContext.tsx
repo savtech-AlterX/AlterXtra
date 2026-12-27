@@ -132,7 +132,25 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((raw) => {
-        if (!raw) return;
+        // PROOF BRANCH ONLY: demo identity and numbers.
+        if (!raw) {
+          const at = (ago: number) => new Date(Date.now() - ago * 86400000);
+          const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          setStore({
+            onboardingDraft: null,
+            activeIdentityId: 'proof',
+            profiles: [{
+              ...emptyAppData, id: 'proof',
+              identity: { name: 'Sav', archetype: 'Freelancer', icon: 'mystery', createdAt: at(20).toISOString() },
+              biometrics: [
+                { date: key(at(0)), sleepMinutes: 492, steps: 9300, recovery: 9, energy: 9 },
+                { date: key(at(8)), sleepMinutes: 420, steps: 7000, recovery: 7, energy: 8 },
+              ],
+              logEntries: [0, 1, 2, 3, 4].map((i) => ({ id: `l${i}`, createdAt: at(i).toISOString(), aligned: true, proof: 'demo', correction: '' })),
+            }],
+          });
+          return;
+        }
         let parsed: unknown;
         try {
           parsed = JSON.parse(raw);
