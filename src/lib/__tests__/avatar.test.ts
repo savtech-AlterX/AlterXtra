@@ -2,7 +2,7 @@ import { markSource } from '../avatar';
 
 describe('markSource', () => {
   it('resolves art for every current icon choice', () => {
-    for (const icon of ['male', 'male-mohawk', 'female', 'female-curly', 'mystery'] as const) {
+    for (const icon of ['male', 'male-mohawk', 'male-tousled', 'male-slick', 'female', 'female-curly', 'mystery'] as const) {
       expect(markSource(icon).source).toBeDefined();
     }
   });

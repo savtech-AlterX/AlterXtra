@@ -55,7 +55,8 @@ const ICON_TO_CHARACTER: Partial<Record<AppIconChoice, MascotCharacterKey>> = {
   'female-curly': 'female-curly',
 };
 
-// Empty for an icon with no matching character (currently just 'mystery') —
+// Empty for an icon with no matching character ('mystery', and the
+// 'male-tousled'/'male-slick' styles, which have no mascot frames yet) —
 // callers treat a zero-length result as "skip the reveal, there's nothing to
 // show," not an error.
 export function framesForIcon(icon: AppIconChoice): number[] {

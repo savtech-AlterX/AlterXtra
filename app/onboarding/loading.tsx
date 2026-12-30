@@ -1,76 +1,43 @@
 import { useRouter } from 'expo-router';
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
-import { HudScreen } from '../../src/components/HudScreen';
-import { IdentityMarkRing } from '../../src/components/IdentityMarkRing';
-import { useThemedStyles } from '../../src/theme/useAppTheme';
-import type { AppTheme } from '../../src/theme/useAppTheme';
+import React, { useEffect } from 'react';
+import { Image, StyleSheet, View } from 'react-native';
 
-const TOTAL_MS = 2800;
+// Queen Savannah's finished loading artwork, used as-is — all the text is
+// part of the image.
+const ART = require('../../assets/loading-team.jpg');
+const HOLD_MS = 3000;
 
 export default function Loading() {
-  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
-  const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.timing(progress, {
-      toValue: 1,
-      duration: TOTAL_MS,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    }).start();
-
-    const timer = setTimeout(() => router.replace('/onboarding/reveal'), 3000);
+    const timer = setTimeout(() => router.replace('/onboarding/reveal'), HOLD_MS);
     return () => clearTimeout(timer);
   }, []);
 
-  const width = progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
-
   return (
-    <HudScreen scroll={false}>
-      <View style={styles.center}>
-        {/* Always the mystery mark here, regardless of the icon the user
-            actually picked — this screen is about the reprogramming-in-
-            progress moment, not confirming their choice. */}
-        <IdentityMarkRing size={110} style={styles.mark} icon="mystery" />
-        <View style={styles.barTrack}>
-          <Animated.View style={[styles.barFill, { width }]} />
-        </View>
-        <Text style={styles.label}>ENTERING YOUR NEW LIFE</Text>
-      </View>
-    </HudScreen>
+    <View style={styles.screen}>
+      {/* `contain`, not `cover`: the frame and the outer figures run right to
+          the artwork's edges, so any crop would cut into them. */}
+      <Image
+        source={ART}
+        style={styles.art}
+        resizeMode="contain"
+        accessible
+        accessibilityLabel="Loading. It's not about what action needs taking, it's about who's taking it. Live avatars coming out soon."
+      />
+    </View>
   );
 }
 
-const makeStyles = ({ colors, typography, iconGlow }: AppTheme) =>
-  StyleSheet.create({
-  center: {
+// Pure black to match the artwork's own background, whatever the theme.
+const styles = StyleSheet.create({
+  screen: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 28,
+    backgroundColor: '#000000',
   },
-  mark: {
-    opacity: 0.7,
-  },
-  barTrack: {
-    width: '70%',
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.panelSolid,
-    borderWidth: 1,
-    borderColor: colors.borderDim,
-    overflow: 'hidden',
-  },
-  barFill: {
+  art: {
+    width: '100%',
     height: '100%',
-    backgroundColor: colors.glow,
-  },
-  label: {
-    fontFamily: typography.label.fontFamily,
-    fontSize: 12,
-    color: colors.glow,
-    letterSpacing: 3,
   },
 });

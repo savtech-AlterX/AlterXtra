@@ -1,56 +1,45 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, ImageStyle, Pressable, StyleSheet, Text, View } from 'react-native';
-import { GlowButton } from '../../src/components/GlowButton';
-import { HudScreen } from '../../src/components/HudScreen';
-import { markSource } from '../../src/lib/avatar';
+import { DimensionValue, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppData } from '../../src/store/AppDataContext';
 import { AppIconChoice } from '../../src/store/types';
-import { fonts } from '../../src/theme/typography';
-import { useAppTheme, useThemedStyles } from '../../src/theme/useAppTheme';
-import type { AppTheme } from '../../src/theme/useAppTheme';
 
-// A more saturated, deliberately "brand blue" than the default theme's glow
-// accent (#3da8f5) — just for this screen's CONTINUE button, which reads as
-// a touch pale/washed-out at its usual glow-tinted opacity next to a solid
-// fill. Chakra Petch (SIL Open Font License, cleared for commercial use —
-// see src/theme/typography.ts) instead of the LCD family here specifically,
-// per a request to not have this one button ride on the display font.
-const CONTINUE_BLUE = '#0B84F3';
+// Queen Savannah's finished design for this screen, used as-is: the title,
+// cards and CONTINUE button are all part of the artwork. The code only lays
+// invisible tap targets over it and lights up the chosen card.
+const ART = require('../../assets/choose-icon.jpg');
+const ART_WIDTH = 1376;
+const ART_HEIGHT = 1824;
 
-// Two rows of two hairstyle variants around a centered 'mystery' card,
-// matching the 5-card reference layout exactly — including its left-to-right
-// order, which puts the curly style before the flowing-hair one on the
-// bottom row.
-const OPTIONS: AppIconChoice[][] = [
-  ['male', 'male-mohawk'],
-  ['mystery'],
-  ['female-curly', 'female'],
+type Box = { left: number; top: number; right: number; bottom: number };
+
+// Measured in the artwork's own pixels, at each card's drawn border.
+const CARDS: { option: AppIconChoice; label: string; box: Box }[] = [
+  { option: 'male', label: 'Short cropped hair', box: { left: 205, top: 203, right: 614, bottom: 611 } },
+  { option: 'female', label: 'Long wavy hair', box: { left: 791, top: 203, right: 1201, bottom: 611 } },
+  { option: 'male-mohawk', label: 'Short curly hair', box: { left: 74, top: 664, right: 454, bottom: 1063 } },
+  { option: 'mystery', label: 'Mystery', box: { left: 509, top: 675, right: 897, bottom: 1066 } },
+  { option: 'female-curly', label: 'Long curly hair', box: { left: 951, top: 664, right: 1331, bottom: 1063 } },
+  { option: 'male-tousled', label: 'Tousled hair', box: { left: 205, top: 1116, right: 614, bottom: 1527 } },
+  { option: 'male-slick', label: 'Slicked-back hair', box: { left: 791, top: 1116, right: 1201, bottom: 1527 } },
 ];
+const CONTINUE_BOX: Box = { left: 137, top: 1620, right: 1268, bottom: 1766 };
 
-const GLYPH_WIDTH = 118;
-
-// Sourced from the same markSource() every other identity-mark spot uses
-// (home hero, lock screen, Identities list), instead of a copy of the asset
-// list kept just for this screen — that duplication is what let 'mystery'
-// drift out of sync with the real glow art shown everywhere else.
-function IconGlyph({ option }: { option: AppIconChoice }) {
-  const { colors } = useAppTheme();
-  const styles = useThemedStyles(makeStyles);
-  const { source, tint } = markSource(option);
-  return (
-    <Image
-      source={source}
-      resizeMode="contain"
-      style={[styles.glyphImage, tint ? ({ tintColor: colors.glow } as ImageStyle) : null]}
-    />
-  );
+// Percentages rather than points, so every target stays locked to the
+// artwork at whatever size it's drawn.
+function place({ left, top, right, bottom }: Box) {
+  const pct = (n: number, of: number) => `${(n / of) * 100}%` as DimensionValue;
+  return {
+    position: 'absolute',
+    left: pct(left, ART_WIDTH),
+    top: pct(top, ART_HEIGHT),
+    width: pct(right - left, ART_WIDTH),
+    height: pct(bottom - top, ART_HEIGHT),
+  } as const;
 }
 
 export default function ChooseIcon() {
-  const { typography } = useAppTheme();
-  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const { data, setOnboardingDraft } = useAppData();
@@ -59,146 +48,85 @@ export default function ChooseIcon() {
   const [selected, setSelected] = useState<AppIconChoice>(data.onboardingDraft?.icon ?? 'mystery');
 
   return (
-    <HudScreen style={styles.screen}>
-      <View style={styles.header}>
-        <Text style={[typography.screenTitle, styles.title]}>
-          CHOOSE AN ICON{'\n'}FOR YOUR APP
-        </Text>
-      </View>
-
-      <View style={styles.grid}>
-        {OPTIONS.map((rowOptions, i) => {
-          const isMysteryRow = rowOptions.length === 1 && rowOptions[0] === 'mystery';
-          return (
-            <View key={i} style={styles.row}>
-              {rowOptions.map((opt) => {
-                const isSelected = selected === opt;
-                return (
-                  <Pressable
-                    key={opt}
-                    onPress={() => {
-                      setSelected(opt);
-                      setOnboardingDraft({ icon: opt });
-                    }}
-                    style={[
-                      isMysteryRow ? styles.mysteryBox : styles.box,
-                      isSelected && styles.boxSelected,
-                    ]}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${opt} icon`}
-                    accessibilityState={{ selected: isSelected }}
-                  >
-                    <IconGlyph option={opt} />
-                  </Pressable>
-                );
-              })}
-            </View>
-          );
-        })}
-      </View>
-
-      <View style={styles.footer}>
-        <GlowButton
-          label="CONTINUE"
-          icon={<Ionicons name="arrow-forward" size={16} color="#ffffff" />}
-          backgroundColor={CONTINUE_BLUE}
-          labelFontFamily={fonts.bodyBold}
-          onPress={() => {
-            setOnboardingDraft({ icon: selected });
-            router.push({ pathname: '/onboarding/account', params: { icon: selected, mode } });
-          }}
-        />
-      </View>
-    </HudScreen>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.art}>
+          <Image
+            source={ART}
+            style={styles.image}
+            resizeMode="contain"
+            accessible
+            accessibilityRole="header"
+            accessibilityLabel="Choose an icon for your app"
+          />
+          {CARDS.map(({ option, label, box }) => {
+            const isSelected = selected === option;
+            return (
+              <Pressable
+                key={option}
+                onPress={() => {
+                  setSelected(option);
+                  setOnboardingDraft({ icon: option });
+                }}
+                style={[place(box), styles.card, isSelected && styles.cardSelected]}
+                accessibilityRole="button"
+                accessibilityLabel={`${label} icon`}
+                accessibilityState={{ selected: isSelected }}
+              />
+            );
+          })}
+          <Pressable
+            onPress={() => {
+              setOnboardingDraft({ icon: selected });
+              router.push({ pathname: '/onboarding/account', params: { icon: selected, mode } });
+            }}
+            hitSlop={8}
+            style={({ pressed }) => [place(CONTINUE_BOX), styles.continue, pressed && styles.continuePressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Continue"
+          />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
-// Card size is scaled off the reference design (see the `box` comment
-// below) rather than shrunk to guarantee no scrolling on every device —
-// on a typical modern phone (390-430pt wide) this still fits without
-// scrolling, and the screen falls back to scrolling rather than clipping
-// on anything smaller.
-const makeStyles = ({ colors }: AppTheme) =>
-  StyleSheet.create({
-  // Trims HudScreen's default 40pt bottom padding and 16pt inter-block gap
-  // (sized for shorter screens) down to what these three larger blocks
-  // actually need, to keep a typical phone from needing to scroll at all.
-  screen: {
-    gap: 10,
-    paddingBottom: 20,
+// Fixed colors, not the live theme's: these have to match the artwork, which
+// is always electric blue on pure black.
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: '#000000',
   },
-  header: {
-    alignItems: 'center',
-  },
-  // This screen's header is centered (unlike the left-aligned screenTitle
-  // used everywhere else), so the shared style still needs a text-align
-  // override to sit right in that layout.
-  title: {
-    textAlign: 'center',
-  },
-  // Packed right under the title at their natural size (not flex:1 +
-  // centered, which splits the leftover space into a gap above the cards
-  // and another below) — the button just follows after, with normal flow
-  // spacing rather than being force-pinned to the bottom, since the screen
-  // scrolls now if a smaller device needs it.
-  grid: {
-    alignItems: 'center',
-    gap: 10,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 16,
-  },
-  // Card size and aspect measured directly off the reference image (a card
-  // there is ~36% of the design's width, at a ~1:1.49 width:height ratio) —
-  // scaled to this screen's own width rather than picking an arbitrary size,
-  // which is what made earlier passes look noticeably smaller/daintier than
-  // the reference despite matching its layout structure. The border is a
-  // uniform bright `border` on every card, not a dim one that only lights up
-  // once selected — the reference shows all five cards equally glowing;
-  // `boxSelected` layers on the extra shadow and full-strength border that
-  // mark the actual choice.
-  box: {
-    width: 138,
-    height: 206,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.panelSolid,
+  content: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
   },
-  // The reference's middle card isn't the same size as the other four — it's
-  // noticeably shorter and a touch narrower (~82% of the row cards' height,
-  // ~96% of their width), which is what makes it read as sitting "between"
-  // the two rows rather than just another card in a taller stack.
-  mysteryBox: {
-    width: 132,
-    height: 169,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.panelSolid,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
+  art: {
+    width: '100%',
+    maxWidth: 520,
+    aspectRatio: ART_WIDTH / ART_HEIGHT,
   },
-  boxSelected: {
-    borderColor: colors.glowStrong,
-    shadowColor: colors.glow,
-    shadowOpacity: 0.7,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 8,
+  image: {
+    width: '100%',
+    height: '100%',
   },
-  glyphImage: {
-    width: GLYPH_WIDTH,
-    height: GLYPH_WIDTH,
+  card: {
+    borderRadius: 16,
   },
-  footer: {
-    marginTop: 4,
-    gap: 16,
+  // Every card already glows in the artwork, so the chosen one has to go
+  // clearly past that: a white-hot border, a blue wash and a wider halo.
+  cardSelected: {
+    borderWidth: 3,
+    borderColor: '#eaf6ff',
+    backgroundColor: 'rgba(11, 132, 243, 0.14)',
+    boxShadow: '0 0 22px 4px rgba(61, 168, 245, 0.9)',
+  },
+  continue: {
+    borderRadius: 999,
+  },
+  continuePressed: {
+    backgroundColor: 'rgba(11, 132, 243, 0.35)',
   },
 });

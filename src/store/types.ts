@@ -1,6 +1,15 @@
-// 'male-mohawk' and 'female-curly' are hairstyle variants of the same two
-// figures — they get their own choose-icon glyph and identity mark.
-export type AppIconChoice = 'male' | 'male-mohawk' | 'female' | 'female-curly' | 'mystery';
+// Everything but 'male', 'female' and 'mystery' is a hairstyle variant of the
+// same two figures — each gets its own choose-icon glyph and identity mark.
+// Values are persisted, so existing names stay put even as the art changes
+// ('male-mohawk' is the short curly style).
+export type AppIconChoice =
+  | 'male'
+  | 'male-mohawk'
+  | 'male-tousled'
+  | 'male-slick'
+  | 'female'
+  | 'female-curly'
+  | 'mystery';
 
 export type Identity = {
   archetype: string;

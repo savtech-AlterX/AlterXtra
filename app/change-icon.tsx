@@ -11,18 +11,21 @@ import { AppIconChoice } from '../src/store/types';
 import { useAppTheme, useThemedStyles } from '../src/theme/useAppTheme';
 import type { AppTheme } from '../src/theme/useAppTheme';
 
-// Same 5-card layout as onboarding/icon.tsx, kept as its own copy rather
+// Same 2/3/2 card order as onboarding/icon.tsx, kept as its own copy rather
 // than a shared import: onboarding's version drives a multi-step flow
 // (continue -> account -> identity), while this one is a single in-place
 // swap reachable from Settings, and the two are unlikely to want the same
 // changes going forward.
 const OPTIONS: AppIconChoice[][] = [
-  ['male', 'male-mohawk'],
-  ['mystery'],
-  ['female-curly', 'female'],
+  ['male', 'female'],
+  ['male-mohawk', 'mystery', 'female-curly'],
+  ['male-tousled', 'male-slick'],
 ];
 
-const GLYPH_WIDTH = 118;
+// Wider than the card on purpose: the portraits carry a black margin around
+// their ring, which the card's overflow: 'hidden' trims off.
+const GLYPH_WIDTH = 128;
+const MYSTERY_GLYPH_WIDTH = 92;
 
 // Sourced from markSource() — same asset + tint rule used everywhere else
 // the identity mark appears, so 'mystery' can't drift back to a plain white
@@ -35,7 +38,7 @@ function IconGlyph({ option }: { option: AppIconChoice }) {
     <Image
       source={source}
       resizeMode="contain"
-      style={[styles.glyphImage, tint ? ({ tintColor: colors.glow } as ImageStyle) : null]}
+      style={[option === 'mystery' ? styles.mysteryGlyph : styles.glyphImage, tint ? ({ tintColor: colors.glow } as ImageStyle) : null]}
     />
   );
 }
@@ -66,7 +69,7 @@ export default function ChangeIcon() {
                   key={opt}
                   onPress={() => setSelected(opt)}
                   style={[
-                    rowOptions.length === 1 ? styles.mysteryBox : styles.box,
+                    styles.box,
                     isSelected && styles.boxSelected,
                   ]}
                   accessibilityRole="button"
@@ -105,22 +108,12 @@ const makeStyles = ({ colors }: AppTheme) =>
   row: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 16,
+    gap: 10,
   },
+  // Sized so three fit across a 360pt-wide phone inside the 20pt padding.
   box: {
-    width: 138,
-    height: 206,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.panelSolid,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  mysteryBox: {
-    width: 132,
-    height: 169,
+    width: 100,
+    height: 128,
     borderRadius: 18,
     borderWidth: 1.5,
     borderColor: colors.border,
@@ -140,6 +133,10 @@ const makeStyles = ({ colors }: AppTheme) =>
   glyphImage: {
     width: GLYPH_WIDTH,
     height: GLYPH_WIDTH,
+  },
+  mysteryGlyph: {
+    width: MYSTERY_GLYPH_WIDTH,
+    height: MYSTERY_GLYPH_WIDTH,
   },
   save: {
     marginTop: 12,
