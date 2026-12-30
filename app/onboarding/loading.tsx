@@ -11,7 +11,7 @@ export default function Loading() {
   const router = useRouter();
 
   useEffect(() => {
-    const timer = setTimeout(() => router.replace('/onboarding/reveal'), HOLD_MS);
+    const timer = setTimeout(() => router.replace('/(tabs)'), HOLD_MS);
     return () => clearTimeout(timer);
   }, []);
 
