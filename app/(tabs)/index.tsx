@@ -15,6 +15,7 @@ import { useAppData } from '../../src/store/AppDataContext';
 import { useSettings } from '../../src/store/SettingsContext';
 import { wordmarkSource } from '../../src/lib/avatar';
 import { isGoalComplete } from '../../src/lib/goals';
+import { DEFAULT_THEME } from '../../src/theme/colors';
 import { useThemeControls } from '../../src/theme/ThemeContext';
 import { useAppTheme, useThemedStyles } from '../../src/theme/useAppTheme';
 import type { AppTheme } from '../../src/theme/useAppTheme';
@@ -78,7 +79,9 @@ export default function Home() {
         <View style={styles.wordmarkBlock}>
           <Image
             source={wordmarkSource()}
-            style={[styles.wordmarkImage, { tintColor: colors.glow }]}
+            // The logo art is already the default theme's electric blue; tinting
+            // it would flatten the white-hot X, so only other themes recolor it.
+            style={[styles.wordmarkImage, theme !== DEFAULT_THEME && { tintColor: colors.glow }]}
             resizeMode="contain"
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
@@ -264,9 +267,12 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     alignItems: 'center',
     gap: 2,
   },
+  // Taller than it reads: the art's code rain fades out above and below the
+  // letters, and the negative margin keeps that from pushing the row apart.
   wordmarkImage: {
-    width: 120,
-    height: 23,
+    width: 134,
+    height: 50,
+    marginVertical: -8,
   },
   wordmarkSubtitle: {
     fontFamily: typography.label.fontFamily,
