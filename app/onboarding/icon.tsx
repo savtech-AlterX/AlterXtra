@@ -119,6 +119,7 @@ const makeStyles = ({ colors }: AppTheme) =>
   screen: {
     gap: 10,
     paddingBottom: 20,
+    flexGrow: 1,
   },
   header: {
     alignItems: 'center',
@@ -135,6 +136,8 @@ const makeStyles = ({ colors }: AppTheme) =>
   // spacing rather than being force-pinned to the bottom, since the screen
   // scrolls now if a smaller device needs it.
   grid: {
+    flexGrow: 1,
+    justifyContent: 'space-evenly',
     alignItems: 'center',
     gap: 10,
   },
