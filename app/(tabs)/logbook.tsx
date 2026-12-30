@@ -82,7 +82,7 @@ export default function LogBook() {
           <EmptyState
             icon="clipboard-outline"
             title="NOTHING LOGGED YET"
-            body="Log a day and it appears here. The weekly counts above fill in as you go."
+            body="Log a day and it appears here. Swipe an entry left to delete it."
             actionLabel="LOG TODAY"
             onAction={() => router.push('/logbook/new')}
           />
@@ -97,7 +97,6 @@ export default function LogBook() {
                 accessibilityRole="button"
                 accessibilityLabel={'Delete log entry from ' + new Date(item.createdAt).toLocaleDateString()}
               >
-                <Ionicons name="trash-outline" size={19} color="#ffffff" />
                 <Text style={styles.deleteActionText}>DELETE</Text>
               </Pressable>
             )}

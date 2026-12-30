@@ -7,9 +7,9 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 // fade. Purely a cosmetic overlay — it never touches the actual navigation
 // transition, so it's safe on both native (native-stack) and web.
 const BARS = [
-  { color: 'rgba(63, 169, 255, 0.55)', top: '18%', height: 3, offset: 16, delay: 0 },
+  { color: 'rgba(23, 107, 255, 0.55)', top: '18%', height: 3, offset: 16, delay: 0 },
   { color: 'rgba(255, 46, 136, 0.45)', top: '38%', height: 4, offset: -22, delay: 30 },
-  { color: 'rgba(46, 255, 194, 0.4)', top: '58%', height: 2, offset: 12, delay: 55 },
+  { color: 'rgba(112, 167, 255, 0.4)', top: '58%', height: 2, offset: 12, delay: 55 },
   { color: 'rgba(255, 255, 255, 0.3)', top: '74%', height: 3, offset: -14, delay: 15 },
 ] as const;
 

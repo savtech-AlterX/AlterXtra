@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "AlterXtra",
+    "name": "Alter X",
     "slug": "AlterXtra",
     "version": "1.0.1",
     "orientation": "portrait",
@@ -16,7 +16,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "11"
+      "buildNumber": "14"
     },
     "android": {
       "package": "com.alterxtra.app",
@@ -65,7 +65,7 @@
       [
         "expo-notifications",
         {
-          "color": "#3da8f5",
+          "color": "#176BFF",
           "sounds": [
             "./assets/sounds/notification.wav"
           ]

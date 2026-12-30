@@ -17,6 +17,7 @@ export type Identity = {
   name: string;
   email?: string;
   createdAt?: string;
+  proAthleteWhy?: string;
 };
 
 // What's been filled in so far on the onboarding screens, before there's a
@@ -119,6 +120,8 @@ export type Goal = {
   targetDate: string;
   steps: GoalStep[];
   consequence?: string;
+  // Checked-out overdue goals leave active screens but remain in history.
+  dismissedAt?: string;
 };
 
 export type LogEntry = {

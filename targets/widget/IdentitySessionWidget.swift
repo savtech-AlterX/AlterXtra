@@ -8,7 +8,7 @@ import AppIntents
 private let appGroupId = "group.com.alterxtra.app"
 private let startedAtKey = "identitySession.startedAt"
 private let streakDaysKey = "identitySession.activeStreakDays"
-private let brandBlue = Color(red: 0x3d / 255, green: 0xa8 / 255, blue: 0xf5 / 255)
+private let brandBlue = Color(red: 0x17 / 255, green: 0x6b / 255, blue: 0xff / 255)
 
 private func isoFormatter() -> ISO8601DateFormatter {
     let formatter = ISO8601DateFormatter()

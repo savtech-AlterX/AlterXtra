@@ -91,6 +91,8 @@ type AppDataContextValue = {
   addFutureSelfVideoReply: (id: string, replyVideoUri: string) => void;
   addGoal: (objective: string, targetDate: string, steps: string[], consequence?: string) => void;
   updateGoal: (goalId: string, objective: string, targetDate: string, steps: string[], consequence?: string) => void;
+  extendGoal: (goalId: string, targetDate: string) => void;
+  dismissGoal: (goalId: string) => void;
   deleteGoal: (goalId: string) => void;
   toggleGoalStep: (goalId: string, stepIndex: number) => void;
   addLogEntry: (aligned: boolean, proof: string, correction: string) => void;
@@ -108,6 +110,9 @@ type AppDataContextValue = {
   addQuickNote: () => QuickNote;
   updateQuickNote: (id: string, title: string, body: string) => void;
   deleteQuickNote: (id: string) => void;
+  // Keeps the habit's past check-ins: they're history the Calendar and Growth
+  // screens still count, and deleting a habit shouldn't rewrite it.
+  deleteHabitReprogram: (id: string) => void;
   addHabitCheckIn: (habitId: string, followedThrough: boolean) => void;
   startIdentitySession: () => void;
   stopIdentitySession: () => void;
@@ -340,6 +345,24 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     updateActiveProfile((p) => ({ ...p, goals: p.goals.map((g) => g.id === goalId ? { ...g, objective, targetDate, steps: steps.map((text, i) => ({ text, done: g.steps[i]?.text === text ? g.steps[i].done : false })), consequence: consequence.trim() || undefined } : g) }));
   }, [updateActiveProfile]);
 
+  const extendGoal = useCallback((goalId: string, targetDate: string) => {
+    updateActiveProfile((p) => ({
+      ...p,
+      goals: p.goals.map((g) => g.id === goalId
+        ? { ...g, targetDate, dismissedAt: undefined }
+        : g),
+    }));
+  }, [updateActiveProfile]);
+
+  const dismissGoal = useCallback((goalId: string) => {
+    updateActiveProfile((p) => ({
+      ...p,
+      goals: p.goals.map((g) => g.id === goalId
+        ? { ...g, dismissedAt: new Date().toISOString() }
+        : g),
+    }));
+  }, [updateActiveProfile]);
+
   const deleteGoal = useCallback((goalId: string) => {
     updateActiveProfile((p) => ({ ...p, goals: p.goals.filter((g) => g.id !== goalId) }));
   }, [updateActiveProfile]);
@@ -428,6 +451,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
 
   const deleteQuickNote = useCallback((id: string) => {
     updateActiveProfile((p) => ({ ...p, quickNotes: p.quickNotes.filter((n) => n.id !== id) }));
+  }, [updateActiveProfile]);
+
+  const deleteHabitReprogram = useCallback((id: string) => {
+    updateActiveProfile((p) => ({ ...p, habitReprograms: p.habitReprograms.filter((h) => h.id !== id) }));
   }, [updateActiveProfile]);
 
   const addHabitCheckIn = useCallback((habitId: string, followedThrough: boolean) => {
@@ -542,6 +569,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       addFutureSelfVideoReply,
       addGoal,
       updateGoal,
+      extendGoal,
+      dismissGoal,
       deleteGoal,
       toggleGoalStep,
       addLogEntry,
@@ -550,6 +579,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       addPhotosToAlbum,
       addLimitedBelief,
       addHabitReprogram,
+      deleteHabitReprogram,
       addQuickNote,
       updateQuickNote,
       deleteQuickNote,
@@ -579,6 +609,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       addFutureSelfVideoReply,
       addGoal,
       updateGoal,
+      extendGoal,
+      dismissGoal,
       deleteGoal,
       toggleGoalStep,
       addLogEntry,
@@ -587,6 +619,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       addPhotosToAlbum,
       addLimitedBelief,
       addHabitReprogram,
+      deleteHabitReprogram,
       addQuickNote,
       updateQuickNote,
       deleteQuickNote,

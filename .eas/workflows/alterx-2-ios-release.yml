@@ -1,0 +1,21 @@
+name: AlterX.2 iOS production release
+
+on:
+  push:
+    branches: ['release/alterx-2']
+
+jobs:
+  build_ios:
+    name: Build AlterX.2 for iOS
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  submit_ios:
+    name: Upload AlterX.2 to App Store Connect
+    needs: [build_ios]
+    type: submit
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: production
