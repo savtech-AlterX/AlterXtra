@@ -11,7 +11,7 @@ import { AppIconChoice } from '../src/store/types';
 import { useAppTheme, useThemedStyles } from '../src/theme/useAppTheme';
 import type { AppTheme } from '../src/theme/useAppTheme';
 
-// Same 7-card layout as onboarding/icon.tsx, kept as its own copy rather
+// Same seven icons as onboarding/icon.tsx, kept as its own copy rather
 // than a shared import: onboarding's version drives a multi-step flow
 // (continue -> account -> identity), while this one is a single in-place
 // swap reachable from Settings, and the two are unlikely to want the same
