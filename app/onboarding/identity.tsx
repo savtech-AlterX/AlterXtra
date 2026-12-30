@@ -51,11 +51,27 @@ export default function ChooseIdentity() {
     <HudScreen>
       <Text style={[typography.screenTitle, styles.title]}>WHO ARE YOU STEPPING INTO?</Text>
 
+      <Text style={[typography.label, styles.sectionLabel]}>CREATE YOUR OWN IDENTITY</Text>
+      <HudTextInput
+        placeholder="e.g. Elite Founder"
+        value={customName}
+        onChangeText={updateCustomName}
+        accessibilityLabel="Create your own identity"
+      />
+
+      <GlowButton
+        label="EMBODY THIS PERSONA"
+        icon={<Ionicons name="arrow-forward" size={16} color="#ffffff" />}
+        disabled={customName.trim().length === 0}
+        onPress={() => embody(customName.trim())}
+      />
+
       <HudTextInput
         placeholder="Search archetypes..."
         value={query}
         onChangeText={setQuery}
         accessibilityLabel="Search archetypes"
+        style={styles.search}
       />
 
       <View style={styles.grid}>
@@ -75,21 +91,6 @@ export default function ChooseIdentity() {
           </Pressable>
         ))}
       </View>
-
-      <Text style={[typography.label, styles.sectionLabel]}>CREATE YOUR OWN IDENTITY</Text>
-      <HudTextInput
-        placeholder="e.g. Elite Founder"
-        value={customName}
-        onChangeText={updateCustomName}
-        accessibilityLabel="Create your own identity"
-      />
-
-      <GlowButton
-        label="EMBODY THIS PERSONA"
-        icon={<Ionicons name="arrow-forward" size={16} color="#ffffff" />}
-        disabled={customName.trim().length === 0}
-        onPress={() => embody(customName.trim())}
-      />
     </HudScreen>
   );
 }
@@ -132,5 +133,9 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
   },
   sectionLabel: {
     marginTop: 8,
+  },
+  // Sets the ready-made list apart from "create your own" above it.
+  search: {
+    marginTop: 16,
   },
 });
