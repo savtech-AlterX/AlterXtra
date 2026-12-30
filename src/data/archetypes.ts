@@ -6,6 +6,13 @@ export type Archetype = {
   icon: keyof typeof Ionicons.glyphMap;
 };
 
+// For an identity the user typed in themselves, which has no icon of its own.
+export const CUSTOM_ARCHETYPE_ICON: Archetype['icon'] = 'person';
+
+export function archetypeIcon(label: string): Archetype['icon'] {
+  return archetypes.find((a) => a.label === label)?.icon ?? CUSTOM_ARCHETYPE_ICON;
+}
+
 export const archetypes: Archetype[] = [
   // Career & business
   { id: 'world-champion', label: 'World Champion', icon: 'trophy' },

@@ -15,13 +15,8 @@ export default function ChooseIdentity() {
   const { colors, typography, iconGlow } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
-  const { icon, name, email, mode } = useLocalSearchParams<{
-    icon: AppIconChoice;
-    name?: string;
-    email?: string;
-    mode?: string;
-  }>();
-  const { data, setIdentity, addIdentity, setOnboardingDraft } = useAppData();
+  const { icon, mode } = useLocalSearchParams<{ icon?: AppIconChoice; mode?: string }>();
+  const { data, setIdentity, setOnboardingDraft } = useAppData();
   const [query, setQuery] = useState('');
   // Resume a custom archetype already typed before a force-quit.
   const [customName, setCustomName] = useState(data.onboardingDraft?.customArchetype ?? '');
@@ -37,26 +32,19 @@ export default function ChooseIdentity() {
   );
 
   function embody(label: string) {
-    const identity = {
-      archetype: label,
-      icon: icon ?? data.onboardingDraft?.icon ?? data.identity?.icon ?? 'mystery',
-      name: name || data.onboardingDraft?.name || data.identity?.name || 'there',
-      email: email || data.onboardingDraft?.email || data.identity?.email,
-    };
-    if (mode === 'add') {
-      // Adding an additional identity, not editing the active one or
-      // finishing first-run onboarding — a brand-new, empty profile.
-      const createdIdentityId = addIdentity(identity);
-      if (!createdIdentityId) return;
-      if (label === 'Pro Athlete') {
-        router.push({ pathname: '/onboarding/pro-athlete-calibration', params: { mode: 'add' } });
-      } else {
-        router.replace('/(tabs)');
-      }
-    } else {
-      setIdentity(identity);
-      router.push(label === 'Pro Athlete' ? '/onboarding/pro-athlete-calibration' : '/onboarding/loading');
+    if (mode === 'add' || !data.identity) {
+      // First run, or adding another identity: the profile step comes next and
+      // creates it there, so nothing is saved until that's filled in.
+      router.push({
+        pathname: '/onboarding/account',
+        params: { icon: icon ?? data.onboardingDraft?.icon ?? 'mystery', archetype: label, mode },
+      });
+      return;
     }
+    // "Change identity" from Settings — the profile already exists, so swap
+    // the archetype in place without asking for name and email again.
+    setIdentity({ ...data.identity, archetype: label });
+    router.push(label === 'Pro Athlete' ? '/onboarding/pro-athlete-calibration' : '/onboarding/loading');
   }
 
   return (

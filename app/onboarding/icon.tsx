@@ -78,7 +78,7 @@ export default function ChooseIcon() {
           <Pressable
             onPress={() => {
               setOnboardingDraft({ icon: selected });
-              router.push({ pathname: '/onboarding/account', params: { icon: selected, mode } });
+              router.push({ pathname: '/onboarding/identity', params: { icon: selected, mode } });
             }}
             hitSlop={8}
             style={({ pressed }) => [place(CONTINUE_BOX), styles.continue, pressed && styles.continuePressed]}
