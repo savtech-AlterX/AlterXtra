@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, ImageStyle, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, ImageStyle, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GlowButton } from '../../src/components/GlowButton';
 import { HudScreen } from '../../src/components/HudScreen';
 import { markSource } from '../../src/lib/avatar';
@@ -19,17 +19,12 @@ import type { AppTheme } from '../../src/theme/useAppTheme';
 // per a request to not have this one button ride on the display font.
 const CONTINUE_BLUE = '#0B84F3';
 
-// Two rows of two hairstyle variants around a centered 'mystery' card,
-// matching the 5-card reference layout exactly — including its left-to-right
-// order, which puts the curly style before the flowing-hair one on the
-// bottom row.
+// Two, three, two, with 'mystery' in the centre, matching the 7-card design.
 const OPTIONS: AppIconChoice[][] = [
-  ['male', 'male-mohawk'],
-  ['mystery'],
-  ['female-curly', 'female'],
+  ['male', 'female'],
+  ['male-mohawk', 'mystery', 'female-curly'],
+  ['male-curly', 'male-slick'],
 ];
-
-const GLYPH_WIDTH = 118;
 
 // Sourced from the same markSource() every other identity-mark spot uses
 // (home hero, lock screen, Identities list), instead of a copy of the asset
@@ -52,6 +47,9 @@ export default function ChooseIcon() {
   const { typography } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
+  // Three cards fit across the middle row inside the screen's 20pt padding.
+  const { width } = useWindowDimensions();
+  const cardSize = Math.min(Math.floor((width - 60) / 3), 130);
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const { data, setOnboardingDraft } = useAppData();
   // Resume a choice already made before a force-quit, instead of starting
@@ -68,7 +66,6 @@ export default function ChooseIcon() {
 
       <View style={styles.grid}>
         {OPTIONS.map((rowOptions, i) => {
-          const isMysteryRow = rowOptions.length === 1 && rowOptions[0] === 'mystery';
           return (
             <View key={i} style={styles.row}>
               {rowOptions.map((opt) => {
@@ -81,7 +78,8 @@ export default function ChooseIcon() {
                       setOnboardingDraft({ icon: opt });
                     }}
                     style={[
-                      isMysteryRow ? styles.mysteryBox : styles.box,
+                      styles.box,
+                      { width: cardSize, height: cardSize },
                       isSelected && styles.boxSelected,
                     ]}
                     accessibilityRole="button"
@@ -113,11 +111,6 @@ export default function ChooseIcon() {
   );
 }
 
-// Card size is scaled off the reference design (see the `box` comment
-// below) rather than shrunk to guarantee no scrolling on every device —
-// on a typical modern phone (390-430pt wide) this still fits without
-// scrolling, and the screen falls back to scrolling rather than clipping
-// on anything smaller.
 const makeStyles = ({ colors }: AppTheme) =>
   StyleSheet.create({
   // Trims HudScreen's default 40pt bottom padding and 16pt inter-block gap
@@ -150,33 +143,8 @@ const makeStyles = ({ colors }: AppTheme) =>
     justifyContent: 'center',
     gap: 16,
   },
-  // Card size and aspect measured directly off the reference image (a card
-  // there is ~36% of the design's width, at a ~1:1.49 width:height ratio) —
-  // scaled to this screen's own width rather than picking an arbitrary size,
-  // which is what made earlier passes look noticeably smaller/daintier than
-  // the reference despite matching its layout structure. The border is a
-  // uniform bright `border` on every card, not a dim one that only lights up
-  // once selected — the reference shows all five cards equally glowing;
-  // `boxSelected` layers on the extra shadow and full-strength border that
-  // mark the actual choice.
+  // Square cards, all the same size; the art carries its own glowing ring.
   box: {
-    width: 138,
-    height: 206,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.panelSolid,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  // The reference's middle card isn't the same size as the other four — it's
-  // noticeably shorter and a touch narrower (~82% of the row cards' height,
-  // ~96% of their width), which is what makes it read as sitting "between"
-  // the two rows rather than just another card in a taller stack.
-  mysteryBox: {
-    width: 132,
-    height: 169,
     borderRadius: 18,
     borderWidth: 1.5,
     borderColor: colors.border,
@@ -194,8 +162,8 @@ const makeStyles = ({ colors }: AppTheme) =>
     elevation: 8,
   },
   glyphImage: {
-    width: GLYPH_WIDTH,
-    height: GLYPH_WIDTH,
+    width: '94%',
+    height: '94%',
   },
   footer: {
     marginTop: 4,

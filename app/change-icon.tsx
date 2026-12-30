@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, ImageStyle, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, ImageStyle, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GlowButton } from '../src/components/GlowButton';
 import { HudScreen } from '../src/components/HudScreen';
 import { StackHeader } from '../src/components/StackHeader';
@@ -11,18 +11,16 @@ import { AppIconChoice } from '../src/store/types';
 import { useAppTheme, useThemedStyles } from '../src/theme/useAppTheme';
 import type { AppTheme } from '../src/theme/useAppTheme';
 
-// Same 5-card layout as onboarding/icon.tsx, kept as its own copy rather
+// Same 7-card layout as onboarding/icon.tsx, kept as its own copy rather
 // than a shared import: onboarding's version drives a multi-step flow
 // (continue -> account -> identity), while this one is a single in-place
 // swap reachable from Settings, and the two are unlikely to want the same
 // changes going forward.
 const OPTIONS: AppIconChoice[][] = [
-  ['male', 'male-mohawk'],
-  ['mystery'],
-  ['female-curly', 'female'],
+  ['male', 'female'],
+  ['male-mohawk', 'mystery', 'female-curly'],
+  ['male-curly', 'male-slick'],
 ];
-
-const GLYPH_WIDTH = 118;
 
 // Sourced from markSource() — same asset + tint rule used everywhere else
 // the identity mark appears, so 'mystery' can't drift back to a plain white
@@ -43,6 +41,9 @@ function IconGlyph({ option }: { option: AppIconChoice }) {
 export default function ChangeIcon() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
+  // Three cards fit across the middle row inside the screen's 20pt padding.
+  const { width } = useWindowDimensions();
+  const cardSize = Math.min(Math.floor((width - 60) / 3), 130);
   const { data, setIdentity } = useAppData();
   const [selected, setSelected] = useState<AppIconChoice>(data.identity?.icon ?? 'mystery');
 
@@ -66,7 +67,8 @@ export default function ChangeIcon() {
                   key={opt}
                   onPress={() => setSelected(opt)}
                   style={[
-                    rowOptions.length === 1 ? styles.mysteryBox : styles.box,
+                    styles.box,
+                    { width: cardSize, height: cardSize },
                     isSelected && styles.boxSelected,
                   ]}
                   accessibilityRole="button"
@@ -108,19 +110,6 @@ const makeStyles = ({ colors }: AppTheme) =>
     gap: 16,
   },
   box: {
-    width: 138,
-    height: 206,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.panelSolid,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  mysteryBox: {
-    width: 132,
-    height: 169,
     borderRadius: 18,
     borderWidth: 1.5,
     borderColor: colors.border,
@@ -138,8 +127,8 @@ const makeStyles = ({ colors }: AppTheme) =>
     elevation: 8,
   },
   glyphImage: {
-    width: GLYPH_WIDTH,
-    height: GLYPH_WIDTH,
+    width: '94%',
+    height: '94%',
   },
   save: {
     marginTop: 12,
