@@ -8,12 +8,14 @@ type Props = {
   children: React.ReactNode;
   scroll?: boolean;
   style?: ViewStyle;
+  // Pinned below the scrolling content. It handles the bottom inset itself.
+  footer?: React.ReactNode;
 };
 
-export function HudScreen({ children, scroll = true, style }: Props) {
+export function HudScreen({ children, scroll = true, style, footer }: Props) {
   const styles = useThemedStyles(makeStyles);
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={footer ? ['top'] : ['top', 'bottom']}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={[styles.content, style]}
@@ -24,6 +26,7 @@ export function HudScreen({ children, scroll = true, style }: Props) {
       ) : (
         <View style={[styles.flexContent, style]}>{children}</View>
       )}
+      {footer}
     </SafeAreaView>
   );
 }

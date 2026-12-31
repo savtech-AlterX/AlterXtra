@@ -1,197 +1,180 @@
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { GlowCard } from '../../src/components/GlowCard';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GoalCountdownBar } from '../../src/components/GoalCountdownBar';
+import { HomeArt } from '../../src/components/HomeArt';
+import { HomeTabBar } from '../../src/components/HomeTabBar';
 import { HudScreen } from '../../src/components/HudScreen';
 import { IdentityMarkRing } from '../../src/components/IdentityMarkRing';
-import { NeonIcon } from '../../src/components/NeonIcon';
+import { NeonGlyph, NeonIcon } from '../../src/components/NeonIcon';
 import { LimitedBeliefsIntro } from '../../src/components/LimitedBeliefsIntro';
-
-const LIMITED_BELIEFS_INTRO_ENABLED = false;
+import { isGoalComplete } from '../../src/lib/goals';
 import { useAppData } from '../../src/store/AppDataContext';
 import { useSettings } from '../../src/store/SettingsContext';
-import { wordmarkSource } from '../../src/lib/avatar';
-import { isGoalComplete } from '../../src/lib/goals';
-import { useThemeControls } from '../../src/theme/ThemeContext';
-import { useAppTheme, useThemedStyles } from '../../src/theme/useAppTheme';
+import { neonCore } from '../../src/theme/colors';
+import { useThemedStyles } from '../../src/theme/useAppTheme';
 import type { AppTheme } from '../../src/theme/useAppTheme';
 
-function IconBox({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  label: string;
-  onPress?: () => void;
-}) {
-  const styles = useThemedStyles(makeStyles);
-  return (
-    <Pressable style={styles.iconBox} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
-      <NeonIcon name={icon} size={17} />
-      <Text style={styles.iconBoxLabel}>{label}</Text>
-    </Pressable>
-  );
-}
+const LIMITED_BELIEFS_INTRO_ENABLED = false;
 
 function GridCard({
-  icon,
+  icons,
   title,
   subtitle,
   onPress,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icons: NeonGlyph[];
   title: string;
   subtitle: string;
   onPress: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   return (
-    <GlowCard containerStyle={styles.gridCardContainer} style={styles.gridCard} onPress={onPress}>
-      <NeonIcon name={icon} size={20} />
-      <Text style={styles.gridTitle}>{title}</Text>
+    <Pressable
+      style={({ pressed }) => [styles.gridCard, pressed && styles.pressed]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${subtitle}`}
+    >
+      <View style={styles.gridIcons}>
+        {icons.map((icon) => (
+          <NeonIcon key={icon.name} {...icon} size={23} bright />
+        ))}
+      </View>
+      <Text style={styles.gridTitle}>{title.toUpperCase()}</Text>
       <Text style={styles.gridSubtitle} numberOfLines={2}>
         {subtitle}
       </Text>
-    </GlowCard>
+    </Pressable>
   );
 }
 
 export default function Home() {
-  const { colors, typography } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { data } = useAppData();
   const { settings } = useSettings();
-  const { theme } = useThemeControls();
   const identity = data.identity;
   const activeGoals = data.goals.filter((goal) => !goal.dismissedAt && !isGoalComplete(goal));
   const primaryGoal = activeGoals.length > 0 ? activeGoals[activeGoals.length - 1] : null;
 
   return (
-    <HudScreen style={styles.screen}>
-      <View style={styles.topRow}>
-        <IconBox icon="create-outline" label="QUICK NOTES" onPress={() => router.push('/quick-notes')} />
-        <View style={styles.wordmarkBlock}>
-          <Image
-            source={wordmarkSource()}
-            style={[styles.wordmarkImage, { tintColor: colors.glow }]}
-            resizeMode="contain"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          />
-          <Text style={styles.wordmarkSubtitle}>IDENTITY TRANSFORMATION</Text>
-        </View>
-        <View style={styles.rightIcons}>
-          <View style={styles.messageIndicator} accessibilityRole="text" accessibilityLabel="Messages, 2">
-            <NeonIcon name="chatbubble-ellipses-outline" size={16} />
-            <Text style={styles.messageCount}>(2)</Text>
-          </View>
-          <Pressable
-            style={styles.iconBoxSmall}
-            onPress={() => router.push('/limited-beliefs')}
-            accessibilityRole="button"
-            accessibilityLabel="Limited Beliefs"
-          >
-            <NeonIcon name="bulb-outline" size={16} />
-            <Text style={styles.iconBoxLabel}>LB</Text>
-          </Pressable>
-          <View style={styles.xtraWrap}>
+    <HudScreen style={styles.screen} footer={<HomeTabBar />}>
+      <View style={styles.header}>
+        <View style={styles.headerLeft}>
+          <View style={styles.headerLeftTop}>
             <Pressable
-              style={styles.iconBoxSmall}
-              onPress={() => router.push('/alter-xtra')}
+              style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
+              onPress={() => router.push('/quick-notes')}
               accessibilityRole="button"
-              accessibilityLabel="Open Alter-Xtra premium membership"
+              accessibilityLabel="Quick Notes"
             >
-              <NeonIcon family="material" name="crown-outline" size={16} />
-              <Text style={styles.iconBoxLabel}>XTRA</Text>
+              <HomeArt name="quickNotes" style={styles.quickNotesArt} />
+              <Text style={styles.headerLabel}>QUICK NOTES</Text>
             </Pressable>
+            <View style={styles.logoWrap}>
+              <HomeArt name="logo" style={styles.logo} />
+            </View>
+          </View>
+          <View>
+            <Text style={styles.welcome} numberOfLines={1}>
+              {identity?.name ? `Good evening, ${identity.name}` : 'Good evening'}
+            </Text>
+            {!!identity?.archetype && (
+              <Text style={styles.archetype} numberOfLines={2}>
+                {identity.archetype.toUpperCase()}
+              </Text>
+            )}
           </View>
         </View>
-      </View>
 
-      <View>
-        <Text style={styles.welcome}>
-          {identity?.name ? `Good evening, ${identity.name}` : 'Good evening'}
-        </Text>
-        {!!identity?.archetype && (
-          <Text style={[typography.cardTitle, styles.archetype]}>
-            {identity.archetype.toUpperCase()}
-          </Text>
-        )}
+        <Pressable
+          style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
+          onPress={() => router.push('/limited-beliefs')}
+          accessibilityRole="button"
+          accessibilityLabel="Limited Beliefs Rewiring"
+        >
+          <HomeArt name="limitedBeliefs" style={styles.beliefsArt} />
+          <Text style={styles.headerLabel}>LIMITED{'\n'}BELIEFS</Text>
+          <Text style={[styles.headerLabel, styles.rewiring]}>REWIRING</Text>
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [styles.headerButton, styles.xtraButton, pressed && styles.pressed]}
+          onPress={() => router.push('/alter-xtra')}
+          accessibilityRole="button"
+          accessibilityLabel="Open Alter-Xtra premium membership"
+        >
+          <HomeArt name="xtra" style={styles.xtraArt} />
+          <Text style={styles.xtraTitle}>XTRA</Text>
+          <Text style={styles.xtraSubtitle}>Premium</Text>
+        </Pressable>
       </View>
-
 
       {settings.showGoalBarOnHome && primaryGoal && <GoalCountdownBar goal={primaryGoal} />}
 
-      <GlowCard strong style={styles.hero}>
-        <LinearGradient
-          colors={['transparent', colors.glowStrong, 'transparent']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.heroAccentLine}
-        />
-        <IdentityMarkRing size={60} style={styles.heroIcon} />
-        <Text style={[typography.cardTitle, styles.heroTitle]}>LIFESTYLE{'\n'}REPROGRAMMING</Text>
-        <Text style={styles.heroTagline}>build your reality</Text>
+      <View style={styles.hero}>
+        <View style={styles.heroMark}>
+          <IdentityMarkRing size={identity?.icon === 'mystery' ? 62 : 134} />
+        </View>
+        <Text style={styles.heroTitle}>LIFESTYLE{'\n'}REPROGRAMMING</Text>
+        <Text style={styles.heroTagline}>Start today’s reset</Text>
         <Pressable
-          style={styles.heroArrow}
+          style={({ pressed }) => [styles.start, pressed && styles.pressed]}
           onPress={() => router.push('/habit-reprogramming')}
           accessibilityRole="button"
-          accessibilityLabel="Open Habit Reprogramming"
+          accessibilityLabel="Start Lifestyle Reprogramming"
+          hitSlop={8}
         >
-          <NeonIcon name="arrow-forward" size={16} />
+          <Text style={styles.startLabel}>START</Text>
+          <NeonIcon name="arrow-forward" size={16} bright />
         </Pressable>
-      </GlowCard>
+      </View>
 
       <View style={styles.grid}>
         <GridCard
-          icon="camera"
+          icons={[{ name: 'camera-outline' }]}
           title="Photos"
           subtitle="Identity album"
           onPress={() => router.push('/photos')}
         />
         <GridCard
-          icon="book"
+          icons={[{ name: 'book-outline' }]}
           title="Diary"
           subtitle="Journey reflections"
           onPress={() => router.push('/diary/journal')}
         />
         <GridCard
-          icon="videocam"
+          icons={[{ name: 'mail-outline' }, { name: 'camera-outline' }]}
           title="Future Self"
           subtitle="Letters & video messages"
           onPress={() => router.push('/diary/future-self')}
         />
         <GridCard
-          icon="flag"
+          icons={[{ name: 'flag-outline' }]}
           title="Goals"
           subtitle="Objectives & steps"
           onPress={() => router.push('/(tabs)/goals')}
         />
         <GridCard
-          icon="clipboard"
+          icons={[{ family: 'material', name: 'clipboard-list-outline' }]}
           title="Log Book"
           subtitle="Training log"
           onPress={() => router.push('/(tabs)/logbook')}
         />
         <GridCard
-          icon="calendar"
+          icons={[{ name: 'calendar-outline' }]}
           title="Calendar"
           subtitle="Your activity by day"
           onPress={() => router.push('/calendar')}
         />
         <GridCard
-          icon="trending-up"
+          icons={[{ name: 'trending-up' }]}
           title="Growth"
           subtitle="See how far you've come"
           onPress={() => router.push('/growth')}
         />
         <GridCard
-          icon="settings-sharp"
+          icons={[{ name: 'settings-outline' }]}
           title="Settings"
           subtitle="Lock, backup"
           onPress={() => router.push('/(tabs)/settings')}
@@ -203,149 +186,187 @@ export default function Home() {
   );
 }
 
-const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
-  StyleSheet.create({
-  screen: {
-    gap: 8,
-    paddingTop: 12,
-    paddingBottom: 14,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 4,
-  },
-  iconBox: {
-    width: 50,
-    height: 44,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 3,
-    paddingHorizontal: 4,
-  },
-  rightIcons: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  messageIndicator: {
-    height: 44,
-    minWidth: 38,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-  },
-  messageCount: {
-    fontFamily: typography.label.fontFamily,
-    fontSize: 9,
-    color: colors.glow,
-  },
-  iconBoxSmall: {
-    width: 40,
-    height: 44,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 3,
-  },
-  iconBoxLabel: {
-    fontFamily: typography.label.fontFamily,
-    fontSize: 7,
-    color: colors.glow,
-    textAlign: 'center',
-  },
-  xtraWrap: {
-    alignItems: 'center',
-    gap: 2,
-  },
-  wordmarkBlock: {
-    alignItems: 'center',
-    gap: 2,
-  },
-  wordmarkImage: {
-    width: 120,
-    height: 23,
-  },
-  wordmarkSubtitle: {
-    fontFamily: typography.label.fontFamily,
-    fontSize: 8,
-    color: colors.glowStrong,
-    letterSpacing: 2,
-  },
-  welcome: {
-    fontFamily: typography.body.fontFamily,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.glow,
-  },
-  archetype: {
-    fontSize: 15,
-    marginTop: 1,
-  },
-  hero: {
-    alignItems: 'center',
-    padding: 10,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  heroAccentLine: {
-    position: 'absolute',
-    top: 0,
-    left: '20%',
-    right: '20%',
-    height: 2,
-  },
-  heroIcon: {
-    marginBottom: 6,
-  },
-  heroTitle: {
-    textAlign: 'center',
-    fontSize: 15,
-    lineHeight: 18,
-  },
-  heroTagline: {
-    fontFamily: typography.body.fontFamily,
-    fontStyle: 'italic',
-    fontSize: 12,
-    color: colors.glow,
-    marginTop: 2,
-    marginBottom: 5,
-  },
-  heroArrow: {
-    width: 32,
-    height: 32,
-    borderRadius: 9,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  gridCardContainer: {
-    width: '47%',
-  },
-  gridCard: {
-    gap: 2,
-    padding: 8,
-  },
-  gridTitle: {
-    fontFamily: typography.cardTitle.fontFamily,
-    fontSize: 12,
-    color: colors.textPrimary,
-    marginTop: 1,
-    ...glowShadow,
-  },
-  gridSubtitle: {
-    fontFamily: typography.bodyMuted.fontFamily,
-    fontSize: 10,
-    lineHeight: 12,
-    height: 24,
-    color: colors.textSecondary,
-  },
-});
+// Native text shadows are cut off square at the text's own box. Padding gives
+// the glow room and the matching negative margin keeps the layout unchanged.
+const HALO = 10;
+
+const makeStyles = ({ colors, typography }: AppTheme) => {
+  const neonText = {
+    color: neonCore(colors),
+    textShadowColor: colors.glow,
+    textShadowRadius: 10,
+    textShadowOffset: { width: 0, height: 0 },
+    padding: HALO,
+    margin: -HALO,
+  } as const;
+  const heavy = { ...neonText, fontFamily: typography.bodyStrong.fontFamily };
+  const light = { ...neonText, fontFamily: typography.body.fontFamily, opacity: 0.88 };
+  const tube = {
+    borderWidth: 1.5,
+    borderColor: colors.glowStrong,
+    backgroundColor: colors.background,
+  };
+
+  return StyleSheet.create({
+    screen: {
+      gap: 9,
+      paddingTop: 8,
+      paddingHorizontal: 18,
+      paddingBottom: 18,
+    },
+    pressed: {
+      opacity: 0.6,
+    },
+    header: {
+      flexDirection: 'row',
+      gap: 10,
+      marginHorizontal: -6,
+    },
+    headerLeft: {
+      flex: 1,
+      justifyContent: 'space-between',
+      gap: 8,
+    },
+    headerLeftTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 8,
+      gap: 8,
+    },
+    headerButton: {
+      alignItems: 'center',
+    },
+    headerLabel: {
+      ...heavy,
+      fontSize: 10.5,
+      lineHeight: 13,
+      textAlign: 'center',
+    },
+    quickNotesArt: {
+      height: 50,
+    },
+    logoWrap: {
+      flex: 1,
+      alignItems: 'center',
+    },
+    logo: {
+      width: '100%',
+      maxWidth: 150,
+    },
+    beliefsArt: {
+      height: 58,
+    },
+    rewiring: {
+      marginTop: 3 - HALO,
+    },
+    xtraButton: {
+      paddingTop: 8,
+    },
+    xtraArt: {
+      height: 46,
+    },
+    xtraTitle: {
+      ...heavy,
+      fontSize: 17,
+      lineHeight: 19,
+    },
+    xtraSubtitle: {
+      ...light,
+      fontSize: 13,
+      lineHeight: 16,
+    },
+    welcome: {
+      ...light,
+      fontSize: 13,
+      lineHeight: 17,
+      marginLeft: 6 - HALO,
+    },
+    archetype: {
+      ...heavy,
+      fontSize: 17,
+      lineHeight: 20,
+      marginLeft: 6 - HALO,
+    },
+    hero: {
+      ...tube,
+      alignItems: 'center',
+      paddingTop: 7,
+      paddingBottom: 20,
+      borderRadius: 22,
+      boxShadow: `0px 0px 14px ${colors.glow}, inset 0px 0px 18px ${colors.border}`,
+    },
+    // The portraits are opaque squares with a black margin around their ring.
+    // The circle clips that margin so it can't paint over the card's border.
+    heroMark: {
+      width: 114,
+      height: 114,
+      borderRadius: 57,
+      overflow: 'hidden',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 6,
+    },
+    heroTitle: {
+      ...heavy,
+      fontSize: 20,
+      lineHeight: 22,
+      textAlign: 'center',
+    },
+    heroTagline: {
+      ...light,
+      fontSize: 14,
+      lineHeight: 18,
+      marginTop: 7 - HALO,
+    },
+    start: {
+      ...tube,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 9,
+      minHeight: 34,
+      marginTop: 12,
+      paddingHorizontal: 14,
+      borderRadius: 14,
+      boxShadow: `0px 0px 10px ${colors.glow}, inset 0px 0px 8px ${colors.border}`,
+    },
+    startLabel: {
+      ...heavy,
+      fontSize: 17,
+      lineHeight: 20,
+    },
+    grid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
+    },
+    // Two to a row: the basis is under half so the gap fits, and they grow to fill.
+    gridCard: {
+      ...tube,
+      borderWidth: 1,
+      flexBasis: '45%',
+      flexGrow: 1,
+      minHeight: 93,
+      paddingTop: 11,
+      paddingBottom: 10,
+      paddingHorizontal: 10,
+      borderRadius: 18,
+      boxShadow: `0px 0px 7px ${colors.glow}, inset 0px 0px 12px ${colors.glowDim}`,
+    },
+    gridIcons: {
+      flexDirection: 'row',
+      gap: 5,
+      marginBottom: 4,
+    },
+    gridTitle: {
+      ...heavy,
+      fontSize: 14,
+      lineHeight: 18,
+    },
+    gridSubtitle: {
+      ...light,
+      fontSize: 10.8,
+      lineHeight: 15,
+    },
+  });
+};

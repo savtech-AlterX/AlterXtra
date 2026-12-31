@@ -1,12 +1,15 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { neonCore } from '../theme/colors';
 import { useAppTheme } from '../theme/useAppTheme';
 
-type Props = { size: number } & (
+export type NeonGlyph =
   | { family?: 'ionicons'; name: keyof typeof Ionicons.glyphMap }
-  | { family: 'material'; name: keyof typeof MaterialCommunityIcons.glyphMap }
-);
+  | { family: 'material'; name: keyof typeof MaterialCommunityIcons.glyphMap };
+
+// `bright` turns the core near-white, for Home's hotter neon.
+type Props = { size: number; bright?: boolean } & NeonGlyph;
 
 // Room for the halo inside each glyph's own box: native text shadows are
 // clipped at the text bounds, so without it the glow is cut off square.
@@ -46,7 +49,7 @@ export function NeonIcon(props: Props) {
     >
       {layer(colors.glow, colors.glow, 14)}
       {layer(colors.glow, colors.glow, 6)}
-      {layer(colors.glowStrong, colors.glow, 3)}
+      {layer(props.bright ? neonCore(colors) : colors.glowStrong, colors.glow, 3)}
     </View>
   );
 }
