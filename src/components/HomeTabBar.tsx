@@ -2,7 +2,7 @@ import { Href, useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { neonCore } from '../theme/colors';
+import { neonCore, neonHalo } from '../theme/colors';
 import { useThemedStyles } from '../theme/useAppTheme';
 import type { AppTheme } from '../theme/useAppTheme';
 import { NeonGlyph, NeonIcon } from './NeonIcon';
@@ -54,7 +54,7 @@ const makeStyles = ({ colors, typography }: AppTheme) =>
       backgroundColor: colors.background,
       borderTopWidth: 1,
       borderTopColor: colors.glowStrong,
-      boxShadow: `0px 0px 10px ${colors.glow}`,
+      boxShadow: `0px 0px 10px ${neonHalo(colors)}`,
     },
     item: {
       flex: 1,
@@ -65,8 +65,8 @@ const makeStyles = ({ colors, typography }: AppTheme) =>
       borderRadius: 16,
     },
     itemActive: {
-      backgroundColor: colors.border,
-      boxShadow: `0px 0px 8px ${colors.glowDim}, inset 0px 0px 12px ${colors.glow}`,
+      backgroundColor: colors.glowDim,
+      boxShadow: `0px 0px 8px ${colors.glowDim}, inset 0px 0px 12px ${neonHalo(colors)}`,
     },
     pressed: {
       opacity: 0.6,

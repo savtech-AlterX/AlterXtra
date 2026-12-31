@@ -11,7 +11,7 @@ import { LimitedBeliefsIntro } from '../../src/components/LimitedBeliefsIntro';
 import { isGoalComplete } from '../../src/lib/goals';
 import { useAppData } from '../../src/store/AppDataContext';
 import { useSettings } from '../../src/store/SettingsContext';
-import { neonCore } from '../../src/theme/colors';
+import { neonCore, neonHalo } from '../../src/theme/colors';
 import { useThemedStyles } from '../../src/theme/useAppTheme';
 import type { AppTheme } from '../../src/theme/useAppTheme';
 
@@ -193,7 +193,7 @@ const HALO = 10;
 const makeStyles = ({ colors, typography }: AppTheme) => {
   const neonText = {
     color: neonCore(colors),
-    textShadowColor: colors.glow,
+    textShadowColor: neonHalo(colors),
     textShadowRadius: 10,
     textShadowOffset: { width: 0, height: 0 },
     padding: HALO,
@@ -293,7 +293,7 @@ const makeStyles = ({ colors, typography }: AppTheme) => {
       paddingTop: 7,
       paddingBottom: 20,
       borderRadius: 22,
-      boxShadow: `0px 0px 14px ${colors.glow}, inset 0px 0px 18px ${colors.border}`,
+      boxShadow: `0px 0px 14px ${neonHalo(colors)}, inset 0px 0px 18px ${colors.glowDim}`,
     },
     // The portraits are opaque squares with a black margin around their ring.
     // The circle clips that margin so it can't paint over the card's border.
@@ -328,7 +328,7 @@ const makeStyles = ({ colors, typography }: AppTheme) => {
       marginTop: 12,
       paddingHorizontal: 14,
       borderRadius: 14,
-      boxShadow: `0px 0px 10px ${colors.glow}, inset 0px 0px 8px ${colors.border}`,
+      boxShadow: `0px 0px 10px ${neonHalo(colors)}, inset 0px 0px 8px ${colors.glowDim}`,
     },
     startLabel: {
       ...heavy,
@@ -351,7 +351,7 @@ const makeStyles = ({ colors, typography }: AppTheme) => {
       paddingBottom: 10,
       paddingHorizontal: 10,
       borderRadius: 18,
-      boxShadow: `0px 0px 7px ${colors.glow}, inset 0px 0px 12px ${colors.glowDim}`,
+      boxShadow: `0px 0px 7px ${neonHalo(colors)}, inset 0px 0px 12px ${colors.glowDim}`,
     },
     gridIcons: {
       flexDirection: 'row',

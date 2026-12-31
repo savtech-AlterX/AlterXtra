@@ -28,7 +28,7 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     color: colors.textPrimary,
     fontFamily: fonts.body,
     fontSize: 16,
-    backgroundColor: 'rgba(23, 107, 255, 0.06)',
+    backgroundColor: 'rgba(15, 134, 255, 0.06)',
   },
   multiline: {
     borderRadius: 16,

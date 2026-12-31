@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, ImageStyle, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { neonCore } from '../theme/colors';
+import { neonCore, neonHalo } from '../theme/colors';
 import { useAppTheme } from '../theme/useAppTheme';
 
 // Cut from Queen Savannah's home screen artwork. Each piece is two white
@@ -41,7 +41,7 @@ export function HomeArt({ name, style }: Props) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Image source={glow} resizeMode="contain" style={[styles.layer, { tintColor: colors.glow } as ImageStyle]} />
+      <Image source={glow} resizeMode="contain" style={[styles.layer, { tintColor: neonHalo(colors) } as ImageStyle]} />
       <Image source={core} resizeMode="contain" style={[styles.layer, { tintColor: neonCore(colors) } as ImageStyle]} />
     </View>
   );

@@ -120,7 +120,7 @@ export default function AlterXtra() {
             onPress={() => { void purchases.buy(); }}
           >
             <LinearGradient
-              colors={['#315FFF', '#2455FF', '#1537B8']}
+              colors={['#2b9bff', '#0a74f0', '#0a4fb8']}
               start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
               style={styles.purchaseSurface}
             >
@@ -190,9 +190,9 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     gap: 8,
     padding: 24,
     backgroundColor: '#000000',
-    borderColor: '#2455FF',
+    borderColor: '#0f86ff',
     borderRadius: 20,
-    shadowColor: '#2455FF',
+    shadowColor: '#0f86ff',
     shadowOpacity: 0.3,
     shadowRadius: 22,
   },
@@ -205,12 +205,12 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
   accessLine: {
     width: 24,
     height: 2,
-    backgroundColor: '#2455FF',
+    backgroundColor: '#0f86ff',
   },
   eyebrow: {
     fontFamily: typography.label.fontFamily,
     fontSize: 11,
-    color: '#8EA8FF',
+    color: '#8fe0ff',
     letterSpacing: 2,
   },
   title: {
@@ -290,7 +290,7 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     marginTop: 16,
     marginBottom: 8,
     borderRadius: 12,
-    shadowColor: '#2455FF',
+    shadowColor: '#0f86ff',
     shadowOpacity: 0.6,
     shadowRadius: 22,
     shadowOffset: { width: 0, height: 5 },
@@ -302,7 +302,7 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     paddingHorizontal: 20,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#7895FF',
+    borderColor: '#9ce4fc',
     overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',

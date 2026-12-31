@@ -1,7 +1,7 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { neonCore } from '../theme/colors';
+import { neonCore, neonHalo } from '../theme/colors';
 import { useAppTheme } from '../theme/useAppTheme';
 
 export type NeonGlyph =
@@ -22,6 +22,8 @@ const HALO = 14;
 export function NeonIcon(props: Props) {
   const { colors } = useAppTheme();
   const { size } = props;
+
+  const halo = props.bright ? neonHalo(colors) : colors.glow;
 
   const layer = (color: string, shadow: string, radius: number) => {
     const style = {
@@ -47,9 +49,9 @@ export function NeonIcon(props: Props) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {layer(colors.glow, colors.glow, 14)}
-      {layer(colors.glow, colors.glow, 6)}
-      {layer(props.bright ? neonCore(colors) : colors.glowStrong, colors.glow, 3)}
+      {layer(halo, halo, 14)}
+      {layer(halo, halo, 6)}
+      {layer(props.bright ? neonCore(colors) : colors.glowStrong, halo, 3)}
     </View>
   );
 }
