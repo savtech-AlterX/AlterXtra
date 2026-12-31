@@ -120,12 +120,12 @@ export default function CreateAccount() {
           <Ionicons name="chevron-forward" size={20} color={NEON.title} style={styles.iconGlow} />
         </Pressable>
 
-        <Text style={styles.label}>FULL NAME</Text>
+        <Text style={styles.label}>NAME</Text>
         <GlowInput
           placeholder="Your name"
           value={fullName}
           onChangeText={updateFullName}
-          accessibilityLabel="Full name"
+          accessibilityLabel="Name"
         />
 
         <Text style={[styles.label, styles.emailLabel]}>EMAIL (OPTIONAL)</Text>
