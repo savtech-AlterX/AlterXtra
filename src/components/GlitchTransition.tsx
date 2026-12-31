@@ -12,12 +12,12 @@ type Band = { color: string; top: DimensionValue; height: number; from: number; 
 
 // `from`/`to` are the slice of the glitch each band is visible for.
 const BANDS: Band[] = [
-  { color: 'rgba(23, 107, 255, 0.55)', top: '12%', height: 22, from: 0.02, to: 0.3, shift: 26 },
-  { color: 'rgba(255, 46, 136, 0.45)', top: '15%', height: 5, from: 0.08, to: 0.36, shift: -34 },
+  { color: 'rgba(15, 110, 255, 0.55)', top: '12%', height: 22, from: 0.02, to: 0.3, shift: 26 },
+  { color: 'rgba(156, 228, 252, 0.45)', top: '15%', height: 5, from: 0.08, to: 0.36, shift: -34 },
   { color: 'rgba(112, 220, 255, 0.5)', top: '37%', height: 9, from: 0.18, to: 0.5, shift: -22 },
-  { color: 'rgba(23, 107, 255, 0.4)', top: '46%', height: 46, from: 0.3, to: 0.52, shift: 30 },
+  { color: 'rgba(15, 110, 255, 0.4)', top: '46%', height: 46, from: 0.3, to: 0.52, shift: 30 },
   { color: 'rgba(255, 255, 255, 0.45)', top: '52%', height: 3, from: 0.3, to: 0.6, shift: -18 },
-  { color: 'rgba(255, 46, 136, 0.4)', top: '68%', height: 14, from: 0.45, to: 0.72, shift: 24 },
+  { color: 'rgba(156, 228, 252, 0.4)', top: '68%', height: 14, from: 0.45, to: 0.72, shift: 24 },
   { color: 'rgba(112, 220, 255, 0.45)', top: '84%', height: 7, from: 0.55, to: 0.85, shift: -28 },
 ];
 
