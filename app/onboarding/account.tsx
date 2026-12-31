@@ -3,24 +3,11 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { archetypeIcon } from '../../src/data/archetypes';
+import { ArchetypeIcon } from '../../src/components/ArchetypeIcon';
 import { useAppData } from '../../src/store/AppDataContext';
 import { AppIconChoice } from '../../src/store/types';
+import { NEON } from '../../src/theme/neon';
 import { fonts } from '../../src/theme/typography';
-
-// Colors sampled from Queen Savannah's design for this screen. Fixed rather
-// than taken from the live theme, like the Choose Icon artwork before it.
-const NEON = {
-  edge: '#7cd2ff',
-  glow: '#0f86ff',
-  label: '#8fe0ff',
-  title: '#f1fbff',
-  subtitle: '#a9cef6',
-  note: '#7f9cc4',
-  placeholder: '#5f86c4',
-  fill: '#000515',
-  button: '#0088f5',
-} as const;
 
 function GlowInput(props: TextInputProps) {
   return <TextInput placeholderTextColor={NEON.placeholder} {...props} style={styles.input} />;
@@ -124,7 +111,7 @@ export default function CreateAccount() {
           accessibilityHint="Goes back to choose a different identity"
         >
           <View style={styles.cardIcon}>
-            <Ionicons name={archetypeIcon(archetype)} size={30} color={NEON.edge} style={styles.iconGlow} />
+            <ArchetypeIcon label={archetype} size={30} color={NEON.edge} style={styles.iconGlow} />
           </View>
           <View style={styles.cardText}>
             <Text style={styles.cardLabel}>STEPPING INTO:</Text>
