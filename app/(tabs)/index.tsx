@@ -344,7 +344,7 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     fontFamily: typography.cardTitle.fontFamily,
     fontSize: 12,
     color: colors.textPrimary,
-    marginTop: 1,
+    marginTop: 5,
     ...glowShadow,
   },
   gridSubtitle: {
