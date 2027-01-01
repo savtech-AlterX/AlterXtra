@@ -353,6 +353,7 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
       borderRadius: 10,
       borderWidth: 1,
       borderColor: colors.border,
+      boxShadow: `0px 0px 7px ${colors.halo}`,
       alignItems: 'center',
       justifyContent: 'center',
     },

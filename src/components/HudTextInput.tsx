@@ -22,13 +22,14 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
   input: {
     borderWidth: 1,
     borderColor: colors.border,
+    boxShadow: `0px 0px 7px ${colors.halo}`,
     borderRadius: 999,
     paddingHorizontal: 20,
     paddingVertical: 14,
     color: colors.textPrimary,
     fontFamily: fonts.body,
     fontSize: 16,
-    backgroundColor: 'rgba(15, 134, 255, 0.06)',
+    backgroundColor: colors.background,
   },
   multiline: {
     borderRadius: 16,

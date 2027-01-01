@@ -47,14 +47,11 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     borderRadius: 16,
     backgroundColor: colors.panel,
     padding: 20,
-    shadowColor: colors.glow,
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 0 },
+    boxShadow: `0px 0px 12px ${colors.halo}, inset 0px 0px 14px ${colors.glowDim}`,
   },
   strong: {
     borderColor: colors.glowStrong,
-    shadowOpacity: 0.55,
+    boxShadow: `0px 0px 16px ${colors.halo}, inset 0px 0px 18px ${colors.glowDim}`,
   },
   pressed: {
     opacity: 0.7,

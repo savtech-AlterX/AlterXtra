@@ -26,16 +26,18 @@ export const fonts = {
 
 // Shared neon-glow halo, reused on titles and icons throughout the app.
 export const glowShadow = {
-  textShadowColor: colors.glowDim,
+  textShadowColor: colors.halo,
   textShadowRadius: 12,
   textShadowOffset: { width: 0, height: 0 },
 } as const;
 
 // Pass to any @expo/vector-icons component's `style` prop for the same glow halo.
 export const iconGlow = {
-  textShadowColor: colors.glowDim,
+  textShadowColor: colors.halo,
   textShadowRadius: 10,
   textShadowOffset: { width: 0, height: 0 },
+  padding: 10,
+  margin: -10,
 } as const;
 
 /**
@@ -48,7 +50,7 @@ export const iconGlow = {
  */
 function buildTypography(c: Palette) {
   const glow = {
-    textShadowColor: c.glowDim,
+    textShadowColor: c.halo,
     textShadowRadius: 12,
     textShadowOffset: { width: 0, height: 0 },
   } as const;
@@ -122,16 +124,20 @@ export const typography = buildTypography(colors);
 // these let components rebuild the same tokens against the active theme.
 export const makeGlowShadow = (c: Palette) =>
   ({
-    textShadowColor: c.glowDim,
+    textShadowColor: c.halo,
     textShadowRadius: 12,
     textShadowOffset: { width: 0, height: 0 },
   }) as const;
 
 export const makeIconGlow = (c: Palette) =>
   ({
-    textShadowColor: c.glowDim,
+    textShadowColor: c.halo,
     textShadowRadius: 10,
     textShadowOffset: { width: 0, height: 0 },
+    // Native cuts a text shadow off square at the text's own box. Padding gives
+    // the glow room; the matching negative margin leaves layout unchanged.
+    padding: 10,
+    margin: -10,
   }) as const;
 
 export const makeTypography = (c: Palette) => buildTypography(c);

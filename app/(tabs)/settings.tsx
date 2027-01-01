@@ -184,7 +184,7 @@ export default function Settings() {
         <Switch
           value={settings.previewAlterXtraEnabled}
           onValueChange={setPreviewAlterXtraEnabled}
-          trackColor={{ false: colors.borderDim, true: colors.glow }}
+          trackColor={{ false: colors.borderDim, true: colors.button }}
           thumbColor={colors.textPrimary}
         />
       </GlowCard>
@@ -202,7 +202,7 @@ export default function Settings() {
           <Switch
             value={settings.appLockEnabled}
             onValueChange={setAppLockEnabled}
-            trackColor={{ false: colors.borderDim, true: colors.glow }}
+            trackColor={{ false: colors.borderDim, true: colors.button }}
             thumbColor={colors.textPrimary}
           />
         </GlowCard>
@@ -221,7 +221,7 @@ export default function Settings() {
               value={settings.dailyReminderEnabled}
               onValueChange={handleReminderToggle}
               disabled={reminderBusy}
-              trackColor={{ false: colors.borderDim, true: colors.glow }}
+              trackColor={{ false: colors.borderDim, true: colors.button }}
               thumbColor={colors.textPrimary}
             />
           </View>
@@ -282,7 +282,7 @@ export default function Settings() {
         <Switch
           value={settings.showGoalBarOnHome}
           onValueChange={setShowGoalBarOnHome}
-          trackColor={{ false: colors.borderDim, true: colors.glow }}
+          trackColor={{ false: colors.borderDim, true: colors.button }}
           thumbColor={colors.textPrimary}
         />
       </GlowCard>
@@ -298,7 +298,7 @@ export default function Settings() {
           <Switch
             value={settings.soundEffectsEnabled}
             onValueChange={setSoundEffectsEnabled}
-            trackColor={{ false: colors.borderDim, true: colors.glow }}
+            trackColor={{ false: colors.borderDim, true: colors.button }}
             thumbColor={colors.textPrimary}
           />
         </View>
@@ -311,7 +311,7 @@ export default function Settings() {
           <Switch
             value={settings.ambientSoundEnabled}
             onValueChange={setAmbientSoundEnabled}
-            trackColor={{ false: colors.borderDim, true: colors.glow }}
+            trackColor={{ false: colors.borderDim, true: colors.button }}
             thumbColor={colors.textPrimary}
           />
         </View>

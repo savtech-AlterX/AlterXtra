@@ -6,6 +6,8 @@ export type Palette = {
   glow: string;
   glowStrong: string;
   glowDim: string;
+  // The soft light around lit lines, icons and titles inside every section.
+  halo: string;
   // Fill for solid buttons: deep enough for a white label to read on.
   button: string;
   border: string;
@@ -46,6 +48,7 @@ function neon(glow: string, glowStrong: string, accent: string): Palette {
     glow,
     glowStrong,
     glowDim: rgba(glow, 0.35),
+    halo: rgba(glow, 0.35),
     button: glow,
     border: rgba(glow, 0.5),
     borderDim: rgba(glow, 0.22),
@@ -64,14 +67,15 @@ function neon(glow: string, glowStrong: string, accent: string): Palette {
 }
 
 const navy = neon('#5d84b8', '#9db8dc', '#4a7db0');
-// Sampled from Queen Savannah's question-mark logo: ice-blue neon lines with a
-// deep blue halo around them, on pure black.
+// Sampled from Queen Savannah's question-mark logo: pale ice-blue neon lines
+// with a royal-blue halo around them, on pure black.
 const blue: Palette = {
-  ...neon('#54B4FC', '#9CE4FC', '#54B4FC'),
+  ...neon('#A9DBF9', '#9CE4FC', '#A9DBF9'),
   glowDim: 'rgba(15, 110, 255, 0.55)',
+  halo: '#235CFF',
   button: '#0a74f0',
-  border: 'rgba(108, 196, 255, 0.6)',
-  borderDim: 'rgba(84, 170, 255, 0.3)',
+  border: 'rgba(169, 219, 249, 0.85)',
+  borderDim: 'rgba(169, 219, 249, 0.4)',
   textPrimary: '#ecf8ff',
   textSecondary: '#a9cef6',
   textMuted: '#7f9cc4',
@@ -93,6 +97,7 @@ const vintage: Palette = {
   glow: '#d5cec4',
   glowStrong: '#ece5da',
   glowDim: 'rgba(213, 206, 196, 0.18)',
+  halo: 'rgba(213, 206, 196, 0.18)',
   button: '#d5cec4',
   border: 'rgba(213, 206, 196, 0.42)',
   borderDim: 'rgba(213, 206, 196, 0.18)',

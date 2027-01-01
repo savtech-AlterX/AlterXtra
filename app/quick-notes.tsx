@@ -154,6 +154,7 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     flex: 1,
     borderWidth: 1,
     borderColor: colors.border,
+    boxShadow: `0px 0px 7px ${colors.halo}`,
     borderRadius: 16,
     marginTop: 12,
     overflow: 'hidden',
@@ -170,6 +171,7 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
   titleInput: {
     flex: 1,
     borderWidth: 0,
+    boxShadow: 'none',
     borderRadius: 0,
     paddingHorizontal: 0,
     fontStyle: 'italic',
@@ -183,6 +185,7 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
   bodyInput: {
     flex: 1,
     borderWidth: 0,
+    boxShadow: 'none',
     borderRadius: 0,
   },
   footer: {

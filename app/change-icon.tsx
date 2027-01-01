@@ -117,6 +117,7 @@ const makeStyles = ({ colors }: AppTheme) =>
     borderRadius: 18,
     borderWidth: 1.5,
     borderColor: colors.border,
+    boxShadow: `0px 0px 7px ${colors.halo}`,
     backgroundColor: colors.panelSolid,
     alignItems: 'center',
     justifyContent: 'center',
