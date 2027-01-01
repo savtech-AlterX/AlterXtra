@@ -26,6 +26,16 @@ function rgba(hex: string, alpha: number) {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
+/** The deep halo around a lit neon tube — the same deep tone solid buttons use. */
+export const neonHalo = (c: Palette) => c.button;
+
+/** The near-white centre of a lit neon tube: the theme's bright tone, mostly bleached out. */
+export function neonCore({ glowStrong }: Palette) {
+  const n = parseInt(glowStrong.slice(1), 16);
+  const bleach = (c: number) => Math.round(c + (255 - c) * 0.72);
+  return `rgb(${bleach((n >> 16) & 255)}, ${bleach((n >> 8) & 255)}, ${bleach(n & 255)})`;
+}
+
 function neon(glow: string, glowStrong: string, accent: string): Palette {
   return {
     background: '#000000',

@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { EmptyState } from '../../src/components/EmptyState';
@@ -56,8 +57,9 @@ export default function Journal() {
 
   // The journal is a record you come back to read, so the record is what the
   // screen opens on. Writing is an action you choose, not a blank form the
-  // screen greets you with.
-  const [composing, setComposing] = useState(false);
+  // screen greets you with. (WRITE on Home is that choice, already made.)
+  const { compose } = useLocalSearchParams<{ compose?: string }>();
+  const [composing, setComposing] = useState(compose === '1');
   const [date, setDate] = useState(today());
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
