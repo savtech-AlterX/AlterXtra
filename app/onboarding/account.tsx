@@ -101,7 +101,6 @@ export default function CreateAccount() {
           CREATE YOUR{'\n'}
           {label} PROFILE
         </Text>
-        <Text style={styles.subtitle}>Your transformation starts here.</Text>
 
         <Pressable
           style={({ pressed }) => [styles.card, pressed && styles.pressed]}
@@ -223,12 +222,6 @@ const styles = StyleSheet.create({
     marginHorizontal: -10,
     marginTop: 8,
   },
-  subtitle: {
-    fontFamily: fonts.body,
-    fontSize: 14.5,
-    lineHeight: 20,
-    color: NEON.subtitle,
-  },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -236,7 +229,7 @@ const styles = StyleSheet.create({
     minHeight: 78,
     // Sits slightly proud of the fields' edges, as drawn.
     marginHorizontal: -7,
-    marginTop: 9,
+    marginTop: 18,
     paddingVertical: 10,
     paddingLeft: 13,
     paddingRight: 18,
