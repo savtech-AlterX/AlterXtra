@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArchetypeIcon } from '../../src/components/ArchetypeIcon';
 import { archetypes } from '../../src/data/archetypes';
@@ -116,94 +116,91 @@ export default function ChooseIdentity() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-      >
-        <View style={styles.header}>
-          <View style={styles.logo}>
-            <Image source={LOGO} style={styles.logoImage} resizeMode="contain" accessible accessibilityLabel="Alter X" />
+      <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.header}>
+            <View style={styles.logo}>
+              <Image source={LOGO} style={styles.logoImage} resizeMode="contain" accessible accessibilityLabel="Alter X" />
+            </View>
+            <Pressable
+              style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+              onPress={close}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              hitSlop={6}
+            >
+              <Ionicons name="close" size={24} color={NEON.title} />
+            </Pressable>
           </View>
+
+          <Text style={styles.title} accessibilityRole="header">
+            WHO ARE YOU{'\n'}STEPPING INTO?
+          </Text>
+          <Text style={styles.subtitle}>Choose an identity to embody.</Text>
+
+          <View style={styles.search}>
+            <Ionicons name="search" size={22} color={NEON.title} style={styles.iconGlow} />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search or create an identity"
+              placeholderTextColor={NEON.label}
+              value={query}
+              onChangeText={updateQuery}
+              onSubmitEditing={submitQuery}
+              returnKeyType="done"
+              autoCorrect={false}
+              accessibilityLabel="Search or create an identity"
+            />
+          </View>
+
+          <View style={styles.list}>
+            {canCreate && (
+              <IdentityRow
+                label={typed}
+                title={selected === typed ? typed : `Create “${typed}”`}
+                tagline="Your own identity."
+                selected={selected === typed}
+                onPress={() => choose(typed, true)}
+              />
+            )}
+            {filtered.map((a) => (
+              <IdentityRow
+                key={a.id}
+                label={a.label}
+                tagline={a.tagline}
+                selected={selected === a.label}
+                onPress={() => choose(a.label)}
+              />
+            ))}
+          </View>
+        </ScrollView>
+
+        <View style={styles.footer}>
           <Pressable
-            style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-            onPress={close}
+            style={({ pressed }) => [styles.button, !selected && styles.buttonOff, pressed && styles.pressed]}
+            onPress={() => selected && stepInto(selected)}
+            disabled={!selected}
             accessibilityRole="button"
-            accessibilityLabel="Close"
-            hitSlop={6}
+            accessibilityLabel={selected ? `Step into ${selected}` : 'Choose an identity'}
+            accessibilityState={{ disabled: !selected }}
           >
-            <Ionicons name="close" size={24} color={NEON.title} />
+            {selected && (
+              <LinearGradient
+                colors={['#0a7bff', '#0344b8']}
+                style={[StyleSheet.absoluteFill, styles.buttonFill]}
+              />
+            )}
+            <Text style={styles.buttonLabel} numberOfLines={2}>
+              {selected ? `STEP INTO ${selected.toUpperCase()}` : 'CHOOSE AN IDENTITY'}
+            </Text>
+            {selected && <Ionicons name="arrow-forward" size={24} color={NEON.title} />}
           </Pressable>
         </View>
-
-        <Text style={styles.title} accessibilityRole="header">
-          WHO ARE YOU{'\n'}STEPPING INTO?
-        </Text>
-        <Text style={styles.subtitle}>Choose an identity to embody.</Text>
-
-        <View style={styles.search}>
-          <Ionicons name="search" size={22} color={NEON.title} style={styles.iconGlow} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search or create an identity"
-            placeholderTextColor={NEON.label}
-            value={query}
-            onChangeText={updateQuery}
-            onSubmitEditing={submitQuery}
-            returnKeyType="done"
-            autoCorrect={false}
-            accessibilityLabel="Search or create an identity"
-          />
-        </View>
-
-        <View style={styles.list}>
-          {canCreate && (
-            <IdentityRow
-              label={typed}
-              title={selected === typed ? typed : `Create “${typed}”`}
-              tagline="Your own identity."
-              selected={selected === typed}
-              onPress={() => choose(typed, true)}
-            />
-          )}
-          {filtered.map((a) => (
-            <IdentityRow
-              key={a.id}
-              label={a.label}
-              tagline={a.tagline}
-              selected={selected === a.label}
-              onPress={() => choose(a.label)}
-            />
-          ))}
-        </View>
-      </ScrollView>
-
-      <View style={styles.footer}>
-        <Pressable
-          style={({ pressed }) => [styles.button, !selected && styles.buttonOff, pressed && styles.pressed]}
-          onPress={() => selected && stepInto(selected)}
-          disabled={!selected}
-          accessibilityRole="button"
-          accessibilityLabel={selected ? `Step into ${selected}` : 'Choose an identity'}
-          accessibilityState={{ disabled: !selected }}
-        >
-          {selected && (
-            <LinearGradient
-              colors={['#0a7bff', '#0344b8']}
-              style={[StyleSheet.absoluteFill, styles.buttonFill]}
-            />
-          )}
-          <Text style={styles.buttonLabel} numberOfLines={2}>
-            {selected ? `STEP INTO ${selected.toUpperCase()}` : 'CHOOSE AN IDENTITY'}
-          </Text>
-          {selected && <Ionicons name="arrow-forward" size={24} color={NEON.title} />}
-        </Pressable>
-        {/* Hidden rather than removed, so the button doesn't jump on first pick. */}
-        <Text style={[styles.hint, !selected && styles.hidden]} importantForAccessibility="no" accessibilityElementsHidden>
-          TAP TO CONTINUE
-        </Text>
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -222,8 +219,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#000000',
   },
-  scroll: {
+  body: {
     flex: 1,
+  },
+  // Only as tall as its content, so a short list of search results pulls the
+  // button up beneath it; a long list still scrolls above a pinned button.
+  scroll: {
+    flexGrow: 0,
+    flexShrink: 1,
   },
   content: {
     paddingHorizontal: 16,
@@ -420,16 +423,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: NEON.title,
     ...halo(6),
-  },
-  hint: {
-    fontFamily: fonts.titleMedium,
-    fontSize: 11,
-    letterSpacing: 2,
-    textAlign: 'center',
-    color: NEON.edge,
-    marginTop: 12,
-  },
-  hidden: {
-    opacity: 0,
   },
 });
