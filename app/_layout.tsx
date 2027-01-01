@@ -9,7 +9,7 @@ import { AppDataProvider } from '../src/store/AppDataContext';
 import { SettingsProvider } from '../src/store/SettingsContext';
 import { AmbientSoundController } from '../src/components/AmbientSoundController';
 import { AppLockGate } from '../src/components/AppLockGate';
-import { GlitchTransition } from '../src/components/GlitchTransition';
+import { GlitchTransitionOverlay } from '../src/components/GlitchTransitionOverlay';
 import { SaveErrorBanner } from '../src/components/SaveErrorBanner';
 import { WinFlashOverlay } from '../src/components/WinFlashOverlay';
 import { Platform, View } from 'react-native';
@@ -30,15 +30,14 @@ function ThemedApp() {
           <WinFlashProvider>
             <AmbientSoundController />
             <SaveErrorBanner />
-            <GlitchTransition>
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  contentStyle: { backgroundColor: colors.background },
-                  animation: 'fade',
-                }}
-              />
-            </GlitchTransition>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.background },
+                animation: 'fade',
+              }}
+            />
+            <GlitchTransitionOverlay />
             <WinFlashOverlay />
           </WinFlashProvider>
         </AppLockGate>
