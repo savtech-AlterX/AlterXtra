@@ -6,7 +6,6 @@ import { FlatList, Image, Modal, Pressable, StyleSheet, Text } from 'react-nativ
 import { EmptyState } from '../../src/components/EmptyState';
 import { HudScreen } from '../../src/components/HudScreen';
 import { StackHeader } from '../../src/components/StackHeader';
-import { explainPermissionDenied } from '../../src/lib/permissionAlert';
 import { useAppData } from '../../src/store/AppDataContext';
 import { useAppTheme, useThemedStyles } from '../../src/theme/useAppTheme';
 import type { AppTheme } from '../../src/theme/useAppTheme';
@@ -20,12 +19,10 @@ export default function AlbumDetail() {
   const album = data.albums.find((a) => a.id === id);
 
   async function pickImages() {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      explainPermissionDenied('photo library');
-      return;
-    }
-
+    // Deliberately no permission request: the system picker runs outside the
+    // app and only hands over what's selected, so it needs no library access.
+    // Asking anyway would lock out anyone who once tapped "Don't Allow", since
+    // iOS never shows that prompt a second time.
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images', 'videos'],
       allowsMultipleSelection: true,
@@ -74,7 +71,7 @@ export default function AlbumDetail() {
         columnWrapperStyle={styles.gridRow}
         contentContainerStyle={styles.gridContent}
         renderItem={({ item, index }) => (
-          <Pressable onPress={() => setSelectedPhoto(item)} accessibilityRole="button" accessibilityLabel={`Open photo ${index + 1}`}>
+          <Pressable style={styles.gridTile} onPress={() => setSelectedPhoto(item)} accessibilityRole="button" accessibilityLabel={`Open photo ${index + 1}`}>
             <Image source={{ uri: item }} style={styles.gridImage} accessibilityLabel={`Photo ${index + 1}`} />
           </Pressable>
         )}
@@ -120,9 +117,15 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
   gridRow: {
     gap: 8,
   },
-  gridImage: {
+  // The percentage has to sit on the tile: on the image it resolves against
+  // an unsized wrapper and every photo collapses to 0x0.
+  gridTile: {
     width: '31.5%',
     aspectRatio: 1,
+  },
+  gridImage: {
+    width: '100%',
+    height: '100%',
     borderRadius: 10,
   },
 });
