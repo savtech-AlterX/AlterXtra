@@ -119,7 +119,11 @@ export default function CreateAccount() {
           <Ionicons name="chevron-forward" size={20} color={NEON.title} style={styles.iconGlow} />
         </Pressable>
 
-        <Text style={styles.label}>NAME</Text>
+        {/* Lowercase m on purpose: LCD draws it as a pointed capital M. Its
+            uppercase M is a double arch that made this read as "MANE". */}
+        <Text style={styles.label} accessibilityLabel="Name">
+          NAmE
+        </Text>
         <GlowInput
           placeholder="Your name"
           value={fullName}
@@ -127,7 +131,9 @@ export default function CreateAccount() {
           accessibilityLabel="Name"
         />
 
-        <Text style={[styles.label, styles.emailLabel]}>EMAIL (OPTIONAL)</Text>
+        <Text style={[styles.label, styles.emailLabel]} accessibilityLabel="Email, optional">
+          EmAIL (OPTIONAL)
+        </Text>
         <GlowInput
           placeholder="your@email.com"
           value={email}
@@ -277,7 +283,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fonts.titleMedium,
-    fontSize: 14,
+    fontSize: 16,
     letterSpacing: 1.5,
     color: NEON.label,
     textShadowColor: NEON.glow,
