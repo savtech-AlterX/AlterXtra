@@ -81,8 +81,9 @@ const makeStyles = ({ colors, typography, iconGlow }: AppTheme) =>
       gap: 5,
     },
     wordmark: {
-      width: 160,
-      height: 42,
+      width: 188,
+      height: 70,
+      marginBottom: -8,
     },
     brandCaption: {
       fontFamily: typography.label.fontFamily,

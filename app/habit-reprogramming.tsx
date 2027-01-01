@@ -10,9 +10,9 @@ import { HudTextInput } from '../src/components/HudTextInput';
 import { StackHeader } from '../src/components/StackHeader';
 import { confirmDestructive } from '../src/lib/confirm';
 import { FREE_HABIT_LIMIT, habitLimitReached } from '../src/lib/entitlements';
-import { hasCheckedInToday, successRate } from '../src/lib/habitCheckIns';
+import { successRate, todaysCheckIn } from '../src/lib/habitCheckIns';
 import { useAppData } from '../src/store/AppDataContext';
-import { HabitCheckIn, HabitReprogram } from '../src/store/types';
+import { HabitReprogram } from '../src/store/types';
 import { useWinFlash } from '../src/store/WinFlashContext';
 import { useAppTheme, useThemedStyles } from '../src/theme/useAppTheme';
 import type { AppTheme } from '../src/theme/useAppTheme';
@@ -22,26 +22,57 @@ function formatDate(iso: string) {
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-function CheckInRow({
-  habit,
-  checkIns,
-  onCheckIn,
-}: {
-  habit: HabitReprogram;
-  checkIns: HabitCheckIn[];
-  onCheckIn: (followedThrough: boolean) => void;
-}) {
-  const { colors, typography } = useAppTheme();
+function CheckInRow({ habit }: { habit: HabitReprogram }) {
+  const { colors } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
-  const checkedInToday = hasCheckedInToday(checkIns, habit.id);
-  const { followed, total } = successRate(checkIns, habit.id);
+  const { data, addHabitCheckIn, updateHabitCheckIn, deleteHabitCheckIn } = useAppData();
+  const winFlash = useWinFlash();
+  const [editing, setEditing] = useState(false);
+  const today = todaysCheckIn(data.habitCheckIns, habit.id);
+  const { followed, total } = successRate(data.habitCheckIns, habit.id);
+
+  function answer(followedThrough: boolean) {
+    if (today) updateHabitCheckIn(today.id, followedThrough);
+    else addHabitCheckIn(habit.id, followedThrough);
+    // Celebrate a yes once, not when re-confirming one already given.
+    if (followedThrough && !today?.followedThrough) winFlash();
+    setEditing(false);
+  }
 
   return (
     <View style={styles.checkInBlock}>
-      {checkedInToday ? (
-        <View style={styles.checkedInRow}>
-          <Ionicons name="checkmark-circle" size={16} color={colors.success} />
-          <Text style={styles.checkedInText}>Checked in today</Text>
+      {today && !editing ? (
+        <View style={styles.checkInPrompt}>
+          <View style={styles.checkedInRow}>
+            <Ionicons
+              name={today.followedThrough ? 'checkmark-circle' : 'close-circle'}
+              size={16}
+              color={today.followedThrough ? colors.success : colors.danger}
+            />
+            <Text style={[styles.checkedInText, !today.followedThrough && { color: colors.danger }]}>
+              {today.followedThrough ? 'Followed through today' : 'Not today'}
+            </Text>
+          </View>
+          <View style={styles.checkInButtons}>
+            <Pressable
+              style={styles.checkInButton}
+              onPress={() => setEditing(true)}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Edit today's answer"
+            >
+              <Text style={styles.checkInEditText}>EDIT</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.checkInButton, styles.checkInNo]}
+              onPress={() => deleteHabitCheckIn(today.id)}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Delete today's answer"
+            >
+              <Text style={styles.checkInNoText}>DELETE</Text>
+            </Pressable>
+          </View>
         </View>
       ) : (
         <View style={styles.checkInPrompt}>
@@ -49,7 +80,7 @@ function CheckInRow({
           <View style={styles.checkInButtons}>
             <Pressable
               style={[styles.checkInButton, styles.checkInYes]}
-              onPress={() => onCheckIn(true)}
+              onPress={() => answer(true)}
               accessibilityRole="button"
               accessibilityLabel="Yes, I followed through today"
             >
@@ -57,7 +88,7 @@ function CheckInRow({
             </Pressable>
             <Pressable
               style={[styles.checkInButton, styles.checkInNo]}
-              onPress={() => onCheckIn(false)}
+              onPress={() => answer(false)}
               accessibilityRole="button"
               accessibilityLabel="No, I did not follow through today"
             >
@@ -75,15 +106,7 @@ function CheckInRow({
   );
 }
 
-function ReprogrammedHabitCard({
-  habit,
-  checkIns,
-  onCheckIn,
-}: {
-  habit: HabitReprogram;
-  checkIns: HabitCheckIn[];
-  onCheckIn: (followedThrough: boolean) => void;
-}) {
+function ReprogrammedHabitCard({ habit }: { habit: HabitReprogram }) {
   const styles = useThemedStyles(makeStyles);
   return (
     <GlowCard style={styles.entry}>
@@ -91,7 +114,7 @@ function ReprogrammedHabitCard({
       <Text style={styles.entryTitle}>{habit.trigger}</Text>
       <Text style={styles.entryBody}>→ {habit.replacement}</Text>
       {!!habit.identityStatement && <Text style={styles.entryIdentity}>"{habit.identityStatement}"</Text>}
-      <CheckInRow habit={habit} checkIns={checkIns} onCheckIn={onCheckIn} />
+      <CheckInRow habit={habit} />
     </GlowCard>
   );
 }
@@ -100,8 +123,7 @@ export default function HabitReprogramming() {
   const { colors, typography } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
-  const { data, addHabitReprogram, deleteHabitReprogram, addHabitCheckIn } = useAppData();
-  const winFlash = useWinFlash();
+  const { data, addHabitReprogram, deleteHabitReprogram } = useAppData();
   const [trigger, setTrigger] = useState('');
   const [oldHabit, setOldHabit] = useState('');
   const [replacement, setReplacement] = useState('');
@@ -219,14 +241,7 @@ export default function HabitReprogramming() {
               </Pressable>
             )}
           >
-            <ReprogrammedHabitCard
-              habit={item}
-              checkIns={data.habitCheckIns}
-              onCheckIn={(followedThrough) => {
-                addHabitCheckIn(item.id, followedThrough);
-                if (followedThrough) winFlash();
-              }}
-            />
+            <ReprogrammedHabitCard habit={item} />
           </Swipeable>
         )}
       />
@@ -343,6 +358,13 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     paddingHorizontal: 14,
     borderRadius: 8,
     borderWidth: 1,
+    borderColor: colors.border,
+  },
+  checkInEditText: {
+    fontFamily: typography.label.fontFamily,
+    fontSize: 11,
+    letterSpacing: 1,
+    color: colors.glow,
   },
   checkInYes: {
     borderColor: colors.success,
@@ -365,11 +387,13 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     color: colors.danger,
   },
   checkedInRow: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
   checkedInText: {
+    flexShrink: 1,
     fontFamily: typography.bodyMuted.fontFamily,
     fontSize: 13,
     lineHeight: 19,

@@ -26,6 +26,9 @@ function createLocalIconSet(glyphMap: GlyphMap, fontFamily: string): IconCompone
     return React.createElement(
       Text,
       {
+        // Icons sit in fixed-size boxes, so the phone's text-size setting must
+        // not enlarge them past their edges.
+        allowFontScaling: false,
         ...rest,
         style: [{ fontFamily, fontSize: size, color, includeFontPadding: false }, style],
       },

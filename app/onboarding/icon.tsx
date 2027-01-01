@@ -120,13 +120,13 @@ const styles = StyleSheet.create({
   cardSelected: {
     borderWidth: 3,
     borderColor: '#eaf6ff',
-    backgroundColor: 'rgba(23, 107, 255, 0.14)',
-    boxShadow: '0 0 22px 4px rgba(23, 107, 255, 0.95)',
+    backgroundColor: 'rgba(15, 134, 255, 0.14)',
+    boxShadow: '0 0 22px 4px rgba(15, 134, 255, 0.95)',
   },
   continue: {
     borderRadius: 999,
   },
   continuePressed: {
-    backgroundColor: 'rgba(23, 107, 255, 0.35)',
+    backgroundColor: 'rgba(15, 134, 255, 0.35)',
   },
 });

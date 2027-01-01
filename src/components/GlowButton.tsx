@@ -87,7 +87,7 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
   // iOS, so the halo needs its own unclipped box around it.
   solidWrap: {
     borderRadius: 999,
-    shadowColor: colors.glow,
+    shadowColor: colors.button,
     shadowOpacity: 0.55,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 0 },
@@ -97,7 +97,7 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     borderRadius: 999,
     borderWidth: 1,
     borderColor: colors.glowStrong,
-    backgroundColor: colors.glow,
+    backgroundColor: colors.button,
     paddingVertical: 16,
     flexDirection: 'row',
     alignItems: 'center',

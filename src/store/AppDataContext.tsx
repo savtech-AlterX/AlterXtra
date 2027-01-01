@@ -114,6 +114,8 @@ type AppDataContextValue = {
   // screens still count, and deleting a habit shouldn't rewrite it.
   deleteHabitReprogram: (id: string) => void;
   addHabitCheckIn: (habitId: string, followedThrough: boolean) => void;
+  updateHabitCheckIn: (id: string, followedThrough: boolean) => void;
+  deleteHabitCheckIn: (id: string) => void;
   startIdentitySession: () => void;
   stopIdentitySession: () => void;
   resetAll: () => void;
@@ -462,6 +464,17 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     updateActiveProfile((p) => ({ ...p, habitCheckIns: [entry, ...p.habitCheckIns] }));
   }, [updateActiveProfile]);
 
+  const updateHabitCheckIn = useCallback((id: string, followedThrough: boolean) => {
+    updateActiveProfile((p) => ({
+      ...p,
+      habitCheckIns: p.habitCheckIns.map((c) => (c.id === id ? { ...c, followedThrough } : c)),
+    }));
+  }, [updateActiveProfile]);
+
+  const deleteHabitCheckIn = useCallback((id: string) => {
+    updateActiveProfile((p) => ({ ...p, habitCheckIns: p.habitCheckIns.filter((c) => c.id !== id) }));
+  }, [updateActiveProfile]);
+
   const startIdentitySession = useCallback(() => {
     if (data.identitySessions.some((s) => s.endedAt === null)) return;
     const session: IdentitySession = { id: makeId(), startedAt: new Date().toISOString(), endedAt: null };
@@ -584,6 +597,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       updateQuickNote,
       deleteQuickNote,
       addHabitCheckIn,
+      updateHabitCheckIn,
+      deleteHabitCheckIn,
       startIdentitySession,
       stopIdentitySession,
       resetAll,
@@ -624,6 +639,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       updateQuickNote,
       deleteQuickNote,
       addHabitCheckIn,
+      updateHabitCheckIn,
+      deleteHabitCheckIn,
       startIdentitySession,
       stopIdentitySession,
       resetAll,

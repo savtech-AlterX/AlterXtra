@@ -1,4 +1,4 @@
-import { hasCheckedInToday, successRate } from '../habitCheckIns';
+import { hasCheckedInToday, successRate, todaysCheckIn } from '../habitCheckIns';
 import { HabitCheckIn } from '../../store/types';
 
 const checkIns: HabitCheckIn[] = [
@@ -15,6 +15,14 @@ describe('hasCheckedInToday', () => {
   it('is false for a different habit or a different day', () => {
     expect(hasCheckedInToday(checkIns, 'h1', new Date('2026-08-02T00:00:00.000Z'))).toBe(false);
     expect(hasCheckedInToday(checkIns, 'h3', new Date('2026-08-01T18:00:00.000Z'))).toBe(false);
+  });
+});
+
+describe('todaysCheckIn', () => {
+  it("returns that habit's answer for the day, so it can be edited or deleted", () => {
+    expect(todaysCheckIn(checkIns, 'h1', new Date('2026-08-01T18:00:00.000Z'))?.id).toBe('1');
+    expect(todaysCheckIn(checkIns, 'h2', new Date('2026-08-01T18:00:00.000Z'))?.id).toBe('3');
+    expect(todaysCheckIn(checkIns, 'h1', new Date('2026-08-05T18:00:00.000Z'))).toBeUndefined();
   });
 });
 

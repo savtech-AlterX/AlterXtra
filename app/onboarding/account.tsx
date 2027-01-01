@@ -3,24 +3,11 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { archetypeIcon } from '../../src/data/archetypes';
+import { ArchetypeIcon } from '../../src/components/ArchetypeIcon';
 import { useAppData } from '../../src/store/AppDataContext';
 import { AppIconChoice } from '../../src/store/types';
+import { NEON } from '../../src/theme/neon';
 import { fonts } from '../../src/theme/typography';
-
-// Colors sampled from Queen Savannah's design for this screen. Fixed rather
-// than taken from the live theme, like the Choose Icon artwork before it.
-const NEON = {
-  edge: '#7cd2ff',
-  glow: '#0f86ff',
-  label: '#8fe0ff',
-  title: '#f1fbff',
-  subtitle: '#a9cef6',
-  note: '#7f9cc4',
-  placeholder: '#5f86c4',
-  fill: '#000515',
-  button: '#0088f5',
-} as const;
 
 function GlowInput(props: TextInputProps) {
   return <TextInput placeholderTextColor={NEON.placeholder} {...props} style={styles.input} />;
@@ -114,7 +101,6 @@ export default function CreateAccount() {
           CREATE YOUR{'\n'}
           {label} PROFILE
         </Text>
-        <Text style={styles.subtitle}>Your transformation starts here.</Text>
 
         <Pressable
           style={({ pressed }) => [styles.card, pressed && styles.pressed]}
@@ -124,7 +110,7 @@ export default function CreateAccount() {
           accessibilityHint="Goes back to choose a different identity"
         >
           <View style={styles.cardIcon}>
-            <Ionicons name={archetypeIcon(archetype)} size={30} color={NEON.edge} style={styles.iconGlow} />
+            <ArchetypeIcon label={archetype} size={30} color={NEON.edge} style={styles.iconGlow} />
           </View>
           <View style={styles.cardText}>
             <Text style={styles.cardLabel}>STEPPING INTO:</Text>
@@ -133,15 +119,21 @@ export default function CreateAccount() {
           <Ionicons name="chevron-forward" size={20} color={NEON.title} style={styles.iconGlow} />
         </Pressable>
 
-        <Text style={styles.label}>FULL NAME</Text>
+        {/* Lowercase m on purpose: LCD draws it as a pointed capital M. Its
+            uppercase M is a double arch that made this read as "MANE". */}
+        <Text style={styles.label} accessibilityLabel="Name">
+          NAmE
+        </Text>
         <GlowInput
           placeholder="Your name"
           value={fullName}
           onChangeText={updateFullName}
-          accessibilityLabel="Full name"
+          accessibilityLabel="Name"
         />
 
-        <Text style={[styles.label, styles.emailLabel]}>EMAIL (OPTIONAL)</Text>
+        <Text style={[styles.label, styles.emailLabel]} accessibilityLabel="Email, optional">
+          EmAIL (OPTIONAL)
+        </Text>
         <GlowInput
           placeholder="your@email.com"
           value={email}
@@ -236,12 +228,6 @@ const styles = StyleSheet.create({
     marginHorizontal: -10,
     marginTop: 8,
   },
-  subtitle: {
-    fontFamily: fonts.body,
-    fontSize: 14.5,
-    lineHeight: 20,
-    color: NEON.subtitle,
-  },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -249,7 +235,7 @@ const styles = StyleSheet.create({
     minHeight: 78,
     // Sits slightly proud of the fields' edges, as drawn.
     marginHorizontal: -7,
-    marginTop: 9,
+    marginTop: 18,
     paddingVertical: 10,
     paddingLeft: 13,
     paddingRight: 18,
@@ -297,7 +283,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fonts.titleMedium,
-    fontSize: 14,
+    fontSize: 16,
     letterSpacing: 1.5,
     color: NEON.label,
     textShadowColor: NEON.glow,

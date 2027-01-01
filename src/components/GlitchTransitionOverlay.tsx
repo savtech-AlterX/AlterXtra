@@ -1,15 +1,16 @@
 import { usePathname } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
-// A brief RGB-fringe flicker that fires whenever the route changes, so
+// A brief electric-blue flicker that fires whenever the route changes, so
 // moving between screens reads as a digital glitch-cut rather than a plain
 // fade. Purely a cosmetic overlay — it never touches the actual navigation
 // transition, so it's safe on both native (native-stack) and web.
 const BARS = [
-  { color: 'rgba(23, 107, 255, 0.55)', top: '18%', height: 3, offset: 16, delay: 0 },
-  { color: 'rgba(255, 46, 136, 0.45)', top: '38%', height: 4, offset: -22, delay: 30 },
-  { color: 'rgba(112, 167, 255, 0.4)', top: '58%', height: 2, offset: 12, delay: 55 },
+  { color: 'rgba(15, 110, 255, 0.55)', top: '18%', height: 3, offset: 16, delay: 0 },
+  { color: 'rgba(156, 228, 252, 0.45)', top: '38%', height: 4, offset: -22, delay: 30 },
+  { color: 'rgba(84, 180, 252, 0.4)', top: '58%', height: 2, offset: 12, delay: 55 },
   { color: 'rgba(255, 255, 255, 0.3)', top: '74%', height: 3, offset: -14, delay: 15 },
 ] as const;
 
@@ -40,6 +41,7 @@ function GlitchBar({ color, top, height, offset, delay, trigger }: (typeof BARS)
 
 export function GlitchTransitionOverlay() {
   const pathname = usePathname();
+  const reduceMotion = useReducedMotion();
   const isFirst = useRef(true);
   const trigger = useRef(0);
   const [, forceRender] = React.useReducer((n) => n + 1, 0);
@@ -50,6 +52,7 @@ export function GlitchTransitionOverlay() {
       isFirst.current = false;
       return;
     }
+    if (reduceMotion) return;
     trigger.current += 1;
     forceRender();
     flash.setValue(0);
