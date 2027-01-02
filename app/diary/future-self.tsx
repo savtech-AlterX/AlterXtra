@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { EmptyState } from '../../src/components/EmptyState';
 import { GlowButton } from '../../src/components/GlowButton';
@@ -8,9 +8,11 @@ import { GlowCard } from '../../src/components/GlowCard';
 import { HudScreen } from '../../src/components/HudScreen';
 import { HudTextInput } from '../../src/components/HudTextInput';
 import { StackHeader } from '../../src/components/StackHeader';
+import { DEFAULT_UNLOCK_LOGS, LockMode, UnlockModePicker } from '../../src/components/UnlockModePicker';
 import { XtraLockedCard } from '../../src/components/XtraLockedCard';
+import { confirmDestructive } from '../../src/lib/confirm';
 import { useAlterXtra } from '../../src/lib/entitlements';
-import { isFutureSelfUnlocked, logEntriesSince } from '../../src/lib/futureSelfUnlock';
+import { isFutureSelfUnlocked, isLetterLocked, logEntriesSince, sortBySchedule, sortLettersBySchedule } from '../../src/lib/futureSelfUnlock';
 import { useAppData } from '../../src/store/AppDataContext';
 import { FutureSelfVideo, LogEntry } from '../../src/store/types';
 import { useAppTheme, useThemedStyles } from '../../src/theme/useAppTheme';
@@ -32,66 +34,89 @@ function isValidDateString(s: string) {
   return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
 }
 
-function isLetterLocked(letter: { unlockDate?: string }) {
-  if (!letter.unlockDate) return false;
-  const t = new Date(`${letter.unlockDate}T00:00:00`).getTime();
-  if (Number.isNaN(t)) return false;
-  return t > Date.now();
+type Sealed = Pick<FutureSelfVideo, 'createdAt' | 'lockMode' | 'unlockAfterLogEntries'>;
+
+function logProgress(item: Sealed, logEntries: LogEntry[]) {
+  const target = item.unlockAfterLogEntries ?? 1;
+  return { target, done: Math.min(logEntriesSince(logEntries, item.createdAt), target) };
 }
 
-function lockStatusLabel(video: FutureSelfVideo, logEntries: LogEntry[]) {
-  if (video.lockMode === 'consistency') {
-    const target = video.unlockAfterLogEntries ?? 1;
-    const progress = Math.min(logEntriesSince(logEntries, video.createdAt), target);
-    return `LOCKED · ${progress}/${target} LOGS`;
+function lockStatusLabel(item: Sealed, date: string | undefined, logEntries: LogEntry[]) {
+  if (item.lockMode === 'consistency') {
+    const { target, done } = logProgress(item, logEntries);
+    return `LOCKED · ${done}/${target} LOGS`;
   }
-  return `LOCKED UNTIL ${video.answerDate}`;
+  return `LOCKED UNTIL ${date}`;
 }
 
-type Mode = 'letters' | 'video';
+function DeleteButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const { colors } = useAppTheme();
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.deleteButton, pressed && { opacity: 0.6 }]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={12}
+    >
+      <Ionicons name="trash-outline" size={18} color={colors.danger} />
+    </Pressable>
+  );
+}
+
+type Mode = 'letters' | 'video' | 'sealed';
+
+const MODES: { mode: Mode; label: string }[] = [
+  { mode: 'letters', label: 'LETTERS' },
+  { mode: 'video', label: 'VIDEO' },
+  { mode: 'sealed', label: 'SEALED' },
+];
 
 function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
   const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.toggleRow}>
-      <Pressable
-        style={[styles.toggleButton, mode === 'letters' && styles.toggleButtonActive]}
-        onPress={() => onChange('letters')}
-        accessibilityRole="tab"
-        accessibilityState={{ selected: mode === 'letters' }}
-      >
-        <Text style={[styles.toggleLabel, mode === 'letters' && styles.toggleLabelActive]}>LETTERS</Text>
-      </Pressable>
-      <Pressable
-        style={[styles.toggleButton, mode === 'video' && styles.toggleButtonActive]}
-        onPress={() => onChange('video')}
-        accessibilityRole="tab"
-        accessibilityState={{ selected: mode === 'video' }}
-      >
-        <Text style={[styles.toggleLabel, mode === 'video' && styles.toggleLabelActive]}>VIDEO</Text>
-      </Pressable>
+      {MODES.map(({ mode: m, label }) => (
+        <Pressable
+          key={m}
+          style={[styles.toggleButton, mode === m && styles.toggleButtonActive]}
+          onPress={() => onChange(m)}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: mode === m }}
+        >
+          <Text style={[styles.toggleLabel, mode === m && styles.toggleLabelActive]}>{label}</Text>
+        </Pressable>
+      ))}
     </View>
   );
 }
 
-function LettersPanel() {
+function LettersPanel({ onSealed }: { onSealed: () => void }) {
   const { colors, typography, iconGlow } = useAppTheme();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
-  const { data, addFutureSelfLetter } = useAppData();
+  const { addFutureSelfLetter } = useAppData();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [unlockDate, setUnlockDate] = useState('');
+  const [lockMode, setLockMode] = useState<LockMode>('date');
+  const [unlockLogs, setUnlockLogs] = useState(DEFAULT_UNLOCK_LOGS);
   const dateEntered = unlockDate.trim().length > 0;
   const dateValid = !dateEntered || isValidDateString(unlockDate.trim());
-  const canSave = !!body.trim() && dateValid;
+  const canSave = !!body.trim() && (lockMode === 'consistency' || dateValid);
 
   function save() {
     if (!canSave) return;
-    addFutureSelfLetter(title.trim(), body.trim(), dateEntered ? unlockDate.trim() : undefined);
+    if (lockMode === 'consistency') {
+      addFutureSelfLetter(title.trim(), body.trim(), undefined, unlockLogs);
+    } else {
+      addFutureSelfLetter(title.trim(), body.trim(), dateEntered ? unlockDate.trim() : undefined);
+    }
     setTitle('');
     setBody('');
     setUnlockDate('');
+    onSealed();
   }
 
   function discard() {
@@ -120,20 +145,22 @@ function LettersPanel() {
         accessibilityLabel="Your letter"
       />
 
-      <Text style={[typography.label, styles.spacer]}>UNLOCK DATE (OPTIONAL)</Text>
-      <HudTextInput
-        placeholder="2027-01-01"
-        value={unlockDate}
-        onChangeText={setUnlockDate}
-        accessibilityLabel="Unlock date, optional, format year-month-day"
-      />
-      {dateEntered && !dateValid ? (
-        <Text style={[styles.hint, { color: colors.danger }]}>Enter a real date as YYYY-MM-DD.</Text>
-      ) : (
-        <Text style={styles.hint}>
-          {dateEntered ? 'Sealed and hidden until this date.' : 'Leave blank to read it back whenever you want.'}
-        </Text>
-      )}
+      <Text style={[typography.label, styles.spacer]}>WHEN DOES IT UNLOCK?</Text>
+      <UnlockModePicker mode={lockMode} onModeChange={setLockMode} logCount={unlockLogs} onLogCountChange={setUnlockLogs}>
+        <HudTextInput
+          placeholder="Unlock date, e.g. 2027-06-01"
+          value={unlockDate}
+          onChangeText={setUnlockDate}
+          accessibilityLabel="Unlock date, optional, format year-month-day"
+        />
+        {dateEntered && !dateValid ? (
+          <Text style={[styles.hint, { color: colors.danger }]}>Enter a real date as YYYY-MM-DD.</Text>
+        ) : (
+          <Text style={styles.hint}>
+            {dateEntered ? 'Sealed and hidden until this date.' : 'Leave blank to read it back whenever you want.'}
+          </Text>
+        )}
+      </UnlockModePicker>
 
       <GlowButton
         label="SEAL LETTER"
@@ -149,7 +176,55 @@ function LettersPanel() {
         style={styles.discardButton}
         onPress={discard}
       />
+    </>
+  );
+}
 
+function VideoPanel() {
+  const { iconGlow } = useAppTheme();
+  const styles = useThemedStyles(makeStyles);
+  const router = useRouter();
+
+  return (
+    <>
+      <GlowButton
+        label="RECORD A VIDEO MESSAGE"
+        icon={<Ionicons name="videocam" size={16} color="#ffffff" style={iconGlow} />}
+        onPress={() => router.push('/diary/future-self-video/new')}
+      />
+
+      <Text style={styles.hint}>
+        Record yourself a message and choose when it unlocks. Your future self answers back.
+      </Text>
+    </>
+  );
+}
+
+// Everything already sealed, kept apart from the two places you make things.
+function SealedPanel() {
+  const { colors, typography, iconGlow } = useAppTheme();
+  const styles = useThemedStyles(makeStyles);
+  const router = useRouter();
+  const { data, deleteFutureSelfLetter, deleteFutureSelfVideo } = useAppData();
+
+  function confirmDeleteLetter(id: string) {
+    confirmDestructive('Delete this letter?', 'You can get it back from Recently Deleted in Settings for 30 days.', 'Delete', () =>
+      deleteFutureSelfLetter(id)
+    );
+  }
+
+  function confirmDeleteVideo(id: string) {
+    confirmDestructive(
+      'Delete this video?',
+      'You can get it back from Recently Deleted in Settings for 30 days.',
+      'Delete',
+      () => deleteFutureSelfVideo(id)
+    );
+  }
+
+  return (
+    <>
+      <Text style={typography.label}>SEALED LETTERS</Text>
       <View style={styles.list}>
         {data.futureSelfLetters.length === 0 && (
           <EmptyState
@@ -159,8 +234,8 @@ function LettersPanel() {
             body="Write to the person you're becoming. Sealed letters stay here waiting for you."
           />
         )}
-        {data.futureSelfLetters.map((letter) => {
-          const locked = isLetterLocked(letter);
+        {sortLettersBySchedule(data.futureSelfLetters, data.logEntries).map((letter) => {
+          const locked = isLetterLocked(letter, data.logEntries);
           return (
             <GlowCard key={letter.id} style={styles.entry}>
               <View style={styles.entryHeaderRow}>
@@ -171,12 +246,17 @@ function LettersPanel() {
                   style={iconGlow}
                 />
                 <Text style={[styles.statusLabel, !locked && { color: colors.glow }]}>
-                  {locked ? `LOCKED UNTIL ${letter.unlockDate}` : 'SEALED ' + formatDate(letter.createdAt)}
+                  {locked ? lockStatusLabel(letter, letter.unlockDate, data.logEntries) : 'SEALED ' + formatDate(letter.createdAt)}
                 </Text>
+                <DeleteButton label="Delete letter" onPress={() => confirmDeleteLetter(letter.id)} />
               </View>
               {!!letter.title && <Text style={styles.entryTitle}>{letter.title}</Text>}
               {locked ? (
-                <Text style={styles.entryBody}>You'll be able to read this back on {letter.unlockDate}.</Text>
+                <Text style={styles.entryBody}>
+                  {letter.lockMode === 'consistency'
+                    ? "You'll be able to read this back once you've logged enough Log Book entries."
+                    : `You'll be able to read this back on ${letter.unlockDate}.`}
+                </Text>
               ) : (
                 <Text style={styles.entryBody}>{letter.body}</Text>
               )}
@@ -184,24 +264,8 @@ function LettersPanel() {
           );
         })}
       </View>
-    </>
-  );
-}
 
-function VideoPanel() {
-  const { colors, typography, iconGlow } = useAppTheme();
-  const styles = useThemedStyles(makeStyles);
-  const router = useRouter();
-  const { data } = useAppData();
-
-  return (
-    <>
-      <GlowButton
-        label="RECORD A VIDEO MESSAGE"
-        icon={<Ionicons name="videocam" size={16} color="#ffffff" style={iconGlow} />}
-        onPress={() => router.push('/diary/future-self-video/new')}
-      />
-
+      <Text style={[typography.label, styles.spacer]}>SEALED VIDEOS</Text>
       <View style={styles.list}>
         {data.futureSelfVideos.length === 0 && (
           <EmptyState
@@ -213,7 +277,7 @@ function VideoPanel() {
             onAction={() => router.push('/diary/future-self-video/new')}
           />
         )}
-        {data.futureSelfVideos.map((v) => {
+        {sortBySchedule(data.futureSelfVideos, data.logEntries).map((v) => {
           const unlocked = isFutureSelfUnlocked(v, data.logEntries);
           const completed = !!v.replyVideoUri;
           return (
@@ -232,8 +296,9 @@ function VideoPanel() {
                     !completed && unlocked && { color: colors.glow },
                   ]}
                 >
-                  {completed ? 'COMPLETED' : unlocked ? 'READY TO ANSWER' : lockStatusLabel(v, data.logEntries)}
+                  {completed ? 'COMPLETED' : unlocked ? 'READY TO ANSWER' : lockStatusLabel(v, v.answerDate, data.logEntries)}
                 </Text>
+                <DeleteButton label="Delete video" onPress={() => confirmDeleteVideo(v.id)} />
               </View>
               {!!v.question && <Text style={styles.entryBody}>{v.question}</Text>}
               <Text style={styles.entryDate}>RECORDED {formatDate(v.createdAt)}</Text>
@@ -264,7 +329,17 @@ function VideoPanel() {
 
 export default function FutureSelf() {
   const owned = useAlterXtra();
+  const { data } = useAppData();
   const [mode, setMode] = useState<Mode>('letters');
+
+  // Recording happens on its own screen, so coming back with one more video
+  // is the cue to show where it went.
+  const videoCount = data.futureSelfVideos.length;
+  const previousCount = useRef(videoCount);
+  useEffect(() => {
+    if (videoCount > previousCount.current) setMode('sealed');
+    previousCount.current = videoCount;
+  }, [videoCount]);
 
   return (
     <HudScreen>
@@ -272,7 +347,9 @@ export default function FutureSelf() {
       {owned ? (
         <>
           <ModeToggle mode={mode} onChange={setMode} />
-          {mode === 'letters' ? <LettersPanel /> : <VideoPanel />}
+          {mode === 'letters' && <LettersPanel onSealed={() => setMode('sealed')} />}
+          {mode === 'video' && <VideoPanel />}
+          {mode === 'sealed' && <SealedPanel />}
         </>
       ) : (
         <XtraLockedCard
@@ -348,6 +425,9 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     fontSize: 11,
     letterSpacing: 1,
     color: colors.textMuted,
+  },
+  deleteButton: {
+    marginLeft: 'auto',
   },
   entryDate: {
     fontFamily: typography.label.fontFamily,

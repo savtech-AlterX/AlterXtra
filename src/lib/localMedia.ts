@@ -1,4 +1,4 @@
-import { Album, FutureSelfVideo } from '../store/types';
+import { Album, DeletedItem, FutureSelfVideo } from '../store/types';
 
 /**
  * Best-effort deletion of every locally-stored photo/video file referenced
@@ -7,14 +7,19 @@ import { Album, FutureSelfVideo } from '../store/types';
  * expo-file-system can't touch (a remote URI, a content-provider URI, or a
  * file that's already gone) is skipped rather than blocking the caller.
  *
- * Takes just the two fields it needs (not the full AppData/IdentityProfile
+ * Takes just the fields it needs (not the full AppData/IdentityProfile
  * shape) so it works the same whether called with one identity's view or a
  * whole profile being deleted.
  */
-export async function deleteAllLocalMedia(data: { albums: Album[]; futureSelfVideos: FutureSelfVideo[] }): Promise<void> {
+export async function deleteAllLocalMedia(data: {
+  albums: Album[];
+  futureSelfVideos: FutureSelfVideo[];
+  recentlyDeleted?: DeletedItem[];
+}): Promise<void> {
+  const deletedVideos = (data.recentlyDeleted ?? []).flatMap((d) => (d.kind === 'futureSelfVideos' ? [d.item] : []));
   const uris = [
     ...data.albums.flatMap((a) => a.photoUris),
-    ...data.futureSelfVideos.flatMap((v) => [v.videoUri, v.replyVideoUri]),
+    ...[...data.futureSelfVideos, ...deletedVideos].flatMap((v) => [v.videoUri, v.replyVideoUri]),
   ].filter((uri): uri is string => !!uri);
 
   const FileSystem = await import('expo-file-system');

@@ -4,6 +4,7 @@ import { AppState, AppStateStatus } from 'react-native';
 import {
   Album,
   CalendarEntry,
+  DeletedItem,
   AppData,
   AppStore,
   emptyAppData,
@@ -28,6 +29,7 @@ import { isEnvelope, migrate, SCHEMA_VERSION } from './migrations';
 import { readWidgetSessionStartedAt, writeWidgetSessionStartedAt, writeWidgetStreak } from '../lib/sessionWidgetBridge';
 import { computeActiveStreakDays } from '../lib/growth';
 import { deleteAllLocalMedia } from '../lib/localMedia';
+import { isExpired, moveToDeleted, restoreDeleted } from '../lib/recentlyDeleted';
 import { armComebackReminder } from '../lib/notifications';
 import { identityLimitReached } from '../lib/entitlements';
 
@@ -48,6 +50,19 @@ function makeId() {
 function profileToAppData(profile: IdentityProfile, onboardingDraft: OnboardingDraft | null): AppData {
   const { id: _id, ...rest } = profile;
   return { ...rest, onboardingDraft };
+}
+
+// Drops anything whose 30 days in Recently Deleted are up, recordings included.
+function purgeExpired(store: AppStore): AppStore {
+  const expired: DeletedItem[] = [];
+  const profiles = store.profiles.map((p) => {
+    if (!p.recentlyDeleted?.some((d) => isExpired(d))) return p;
+    expired.push(...p.recentlyDeleted.filter((d) => isExpired(d)));
+    return { ...p, recentlyDeleted: p.recentlyDeleted.filter((d) => !isExpired(d)) };
+  });
+  if (expired.length === 0) return store;
+  deleteAllLocalMedia({ albums: [], futureSelfVideos: [], recentlyDeleted: expired }).catch(() => {});
+  return { ...store, profiles };
 }
 
 type IdentitySummary = { id: string; identity: Identity };
@@ -80,7 +95,13 @@ type AppDataContextValue = {
   addJournalEntry: (date: string, title: string, body: string) => void;
   addCalendarEntry: (date: string, title: string, notes?: string) => void;
   deleteCalendarEntry: (id: string) => void;
-  addFutureSelfLetter: (title: string, body: string, unlockDate?: string) => void;
+  // Pass a date or a number of log entries to lock it; neither leaves it open.
+  addFutureSelfLetter: (title: string, body: string, unlockDate?: string, unlockAfterLogEntries?: number) => void;
+  deleteFutureSelfLetter: (id: string) => void;
+  deleteFutureSelfVideo: (id: string) => void;
+  restoreDeletedItem: (id: string) => void;
+  // Gone for good, including any recordings on the device.
+  purgeDeletedItems: (ids: string[]) => void;
   addFutureSelfVideo: (
     question: string,
     videoUri: string,
@@ -140,12 +161,9 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           // Corrupted storage — start clean rather than crashing on launch.
           return;
         }
-        if (isEnvelope(parsed)) {
-          setStore(migrate(parsed.data, parsed.schemaVersion));
-        } else {
-          // Pre-migration data (no envelope) shipped as schemaVersion 1's shape.
-          setStore(migrate(parsed, 1));
-        }
+        // Pre-migration data (no envelope) shipped as schemaVersion 1's shape.
+        const loaded = isEnvelope(parsed) ? migrate(parsed.data, parsed.schemaVersion) : migrate(parsed, 1);
+        setStore(purgeExpired(loaded));
       })
       .finally(() => setIsLoaded(true));
   }, []);
@@ -285,16 +303,18 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [updateActiveProfile]);
 
   const deleteCalendarEntry = useCallback((id: string) => {
-    updateActiveProfile((p) => ({ ...p, calendarEntries: (p.calendarEntries ?? []).filter((entry) => entry.id !== id) }));
+    updateActiveProfile((p) => moveToDeleted(p, 'calendarEntries', id));
   }, [updateActiveProfile]);
 
-  const addFutureSelfLetter = useCallback((title: string, body: string, unlockDate?: string) => {
+  const addFutureSelfLetter = useCallback((title: string, body: string, unlockDate?: string, unlockAfterLogEntries?: number) => {
     const letter: FutureSelfLetter = {
       id: makeId(),
       createdAt: new Date().toISOString(),
       title: title || undefined,
       body,
       unlockDate: unlockDate || undefined,
+      lockMode: unlockAfterLogEntries ? 'consistency' : undefined,
+      unlockAfterLogEntries,
     };
     updateActiveProfile((p) => ({ ...p, futureSelfLetters: [letter, ...p.futureSelfLetters] }));
   }, [updateActiveProfile]);
@@ -320,6 +340,27 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     },
     [updateActiveProfile]
   );
+
+  const deleteFutureSelfLetter = useCallback((id: string) => {
+    updateActiveProfile((p) => moveToDeleted(p, 'futureSelfLetters', id));
+  }, [updateActiveProfile]);
+
+  const deleteFutureSelfVideo = useCallback((id: string) => {
+    updateActiveProfile((p) => moveToDeleted(p, 'futureSelfVideos', id));
+  }, [updateActiveProfile]);
+
+  const restoreDeletedItem = useCallback((id: string) => {
+    updateActiveProfile((p) => restoreDeleted(p, id));
+  }, [updateActiveProfile]);
+
+  const purgeDeletedItems = useCallback((ids: string[]) => {
+    const gone = (activeProfile?.recentlyDeleted ?? []).filter((d) => ids.includes(d.item.id));
+    deleteAllLocalMedia({ albums: [], futureSelfVideos: [], recentlyDeleted: gone }).catch(() => {});
+    updateActiveProfile((p) => ({
+      ...p,
+      recentlyDeleted: (p.recentlyDeleted ?? []).filter((d) => !ids.includes(d.item.id)),
+    }));
+  }, [activeProfile, updateActiveProfile]);
 
   const addFutureSelfVideoReply = useCallback((id: string, replyVideoUri: string) => {
     updateActiveProfile((p) => ({
@@ -395,7 +436,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [updateActiveProfile]);
 
   const deleteLogEntry = useCallback((id: string) => {
-    updateActiveProfile((p) => ({ ...p, logEntries: p.logEntries.filter((e) => e.id !== id) }));
+    updateActiveProfile((p) => moveToDeleted(p, 'logEntries', id));
   }, [updateActiveProfile]);
 
   const addAlbum = useCallback((title: string) => {
@@ -452,11 +493,11 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [updateActiveProfile]);
 
   const deleteQuickNote = useCallback((id: string) => {
-    updateActiveProfile((p) => ({ ...p, quickNotes: p.quickNotes.filter((n) => n.id !== id) }));
+    updateActiveProfile((p) => moveToDeleted(p, 'quickNotes', id));
   }, [updateActiveProfile]);
 
   const deleteHabitReprogram = useCallback((id: string) => {
-    updateActiveProfile((p) => ({ ...p, habitReprograms: p.habitReprograms.filter((h) => h.id !== id) }));
+    updateActiveProfile((p) => moveToDeleted(p, 'habitReprograms', id));
   }, [updateActiveProfile]);
 
   const addHabitCheckIn = useCallback((habitId: string, followedThrough: boolean) => {
@@ -578,6 +619,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       addCalendarEntry,
       deleteCalendarEntry,
       addFutureSelfLetter,
+      deleteFutureSelfLetter,
+      deleteFutureSelfVideo,
+      restoreDeletedItem,
+      purgeDeletedItems,
       addFutureSelfVideo,
       addFutureSelfVideoReply,
       addGoal,
@@ -620,6 +665,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       addCalendarEntry,
       deleteCalendarEntry,
       addFutureSelfLetter,
+      deleteFutureSelfLetter,
+      deleteFutureSelfVideo,
+      restoreDeletedItem,
+      purgeDeletedItems,
       addFutureSelfVideo,
       addFutureSelfVideoReply,
       addGoal,

@@ -230,7 +230,7 @@ export default function HabitReprogramming() {
               <Pressable
                 style={styles.deleteAction}
                 onPress={() =>
-                  confirmDestructive('Delete habit?', 'This habit will be removed. Past check-ins stay in your history.', 'Delete', () =>
+                  confirmDestructive('Delete habit?', 'Past check-ins stay in your history. You can get it back from Recently Deleted in Settings for 30 days.', 'Delete', () =>
                     deleteHabitReprogram(item.id)
                   )
                 }

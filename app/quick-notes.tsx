@@ -37,7 +37,7 @@ export default function QuickNotes() {
 
   function remove() {
     if (!note) return;
-    confirmDestructive('Delete Note', 'This note will be permanently deleted.', 'Delete', () =>
+    confirmDestructive('Delete Note', 'You can get it back from Recently Deleted in Settings for 30 days.', 'Delete', () =>
       deleteQuickNote(note.id)
     );
   }

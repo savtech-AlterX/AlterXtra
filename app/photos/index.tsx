@@ -60,7 +60,7 @@ export default function PhotoAlbums() {
         <GlowCard style={styles.createCard}>
           <Text style={typography.label}>ALBUM NAME</Text>
           <HudTextInput
-            placeholder="e.g. World Champion"
+            placeholder={`e.g. ${data.identity?.archetype || 'World Champion'}`}
             value={title}
             onChangeText={setTitle}
             accessibilityLabel="Album name"

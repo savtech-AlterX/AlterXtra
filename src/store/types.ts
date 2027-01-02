@@ -90,6 +90,10 @@ export type FutureSelfLetter = {
   // Absent means readable immediately. Set means the letter's body stays
   // hidden — only the fact that it's sealed shows — until this date.
   unlockDate?: string;
+  // 'consistency' ignores the date and opens after this many Log Book entries
+  // since createdAt, same as FutureSelfVideo. Absent means 'date'.
+  lockMode?: 'date' | 'consistency';
+  unlockAfterLogEntries?: number;
 };
 
 export type FutureSelfVideo = {
@@ -147,6 +151,16 @@ export type Album = {
   photoUris: string[];
 };
 
+// Something the user deleted, held for 30 days in case they want it back.
+export type DeletedItem =
+  | { kind: 'futureSelfLetters'; deletedAt: string; item: FutureSelfLetter }
+  | { kind: 'futureSelfVideos'; deletedAt: string; item: FutureSelfVideo }
+  | { kind: 'habitReprograms'; deletedAt: string; item: HabitReprogram }
+  | { kind: 'logEntries'; deletedAt: string; item: LogEntry }
+  | { kind: 'quickNotes'; deletedAt: string; item: QuickNote }
+  | { kind: 'calendarEntries'; deletedAt: string; item: CalendarEntry };
+export type DeletedKind = DeletedItem['kind'];
+
 // Everything scoped to a single identity — diary, goals, habits, the lot.
 // `useAppData().data` always exposes the ACTIVE profile's shape (see
 // AppDataContext), so every screen that reads `data.journalEntries` etc.
@@ -171,6 +185,8 @@ export type AppData = {
   // so years of daily use don't grow this unboundedly; recency is what the
   // stat needs, not full history.
   appOpens: string[];
+  // Absent on data saved before Recently Deleted existed.
+  recentlyDeleted?: DeletedItem[];
 };
 
 export const emptyAppData: AppData = {
@@ -211,6 +227,8 @@ export type IdentityProfile = {
   quickNotes: QuickNote[];
   identitySessions: IdentitySession[];
   appOpens: string[];
+  // Absent on data saved before Recently Deleted existed.
+  recentlyDeleted?: DeletedItem[];
 };
 
 export function emptyIdentityProfile(id: string, identity: Identity): IdentityProfile {

@@ -172,6 +172,13 @@ export default function Settings() {
         onPress={() => router.push('/change-icon')}
       />
 
+      <GlowButton
+        label="RECENTLY DELETED"
+        variant="outline"
+        icon={<Ionicons name="trash-outline" size={16} color={colors.glow} style={iconGlow} />}
+        onPress={() => router.push('/recently-deleted')}
+      />
+
       {__DEV__ && (
       <GlowCard style={styles.lockCard}>
         <View style={styles.lockText}>

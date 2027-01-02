@@ -148,19 +148,9 @@ export default function Goals() {
 
   return (
     <HudScreen>
-      <View style={styles.header}>
-        <View style={styles.titleRow}>
-          <CloseToHome />
-          <Text style={typography.screenTitle}>GOALS</Text>
-        </View>
-        <Pressable
-          style={styles.addButton}
-          onPress={() => router.push('/goals/new')}
-          accessibilityRole="button"
-          accessibilityLabel="Add new goal"
-        >
-          <Ionicons name="create-outline" size={20} color={colors.glow} style={iconGlow} />
-        </Pressable>
+      <View style={styles.titleRow}>
+        <CloseToHome />
+        <Text style={typography.screenTitle}>GOALS</Text>
       </View>
 
       {!primary && (
@@ -218,16 +208,6 @@ const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-  },
-  addButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    boxShadow: `0px 0px 7px ${colors.halo}`,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   addButtonSmall: {
     width: 28,

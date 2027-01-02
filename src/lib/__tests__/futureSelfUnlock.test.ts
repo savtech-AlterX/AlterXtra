@@ -1,4 +1,4 @@
-import { isFutureSelfUnlocked, logEntriesSince } from '../futureSelfUnlock';
+import { isFutureSelfUnlocked, logEntriesSince, sortBySchedule, sortLettersBySchedule } from '../futureSelfUnlock';
 
 const baseVideo = {
   id: '1',
@@ -60,5 +60,34 @@ describe('isFutureSelfUnlocked', () => {
     const video = { ...baseVideo, lockMode: 'consistency' as const };
     const oneEntry = [{ id: '1', createdAt: '2026-08-02T00:00:00.000Z', aligned: true, proof: '', correction: '' }];
     expect(isFutureSelfUnlocked(video, oneEntry)).toBe(true);
+  });
+});
+
+describe('sortBySchedule', () => {
+  it('puts ready videos first, then the soonest date, then log-based, then completed', () => {
+    const videos = [
+      { ...baseVideo, id: 'done', answerDate: '2020-01-01', replyVideoUri: 'y' },
+      { ...baseVideo, id: 'logs', lockMode: 'consistency' as const, unlockAfterLogEntries: 3 },
+      { ...baseVideo, id: 'later', answerDate: '2099-06-01' },
+      { ...baseVideo, id: 'sooner', answerDate: '2099-01-01' },
+      { ...baseVideo, id: 'ready', answerDate: '2020-01-01' },
+    ];
+    expect(sortBySchedule(videos, []).map((v) => v.id)).toEqual(['ready', 'sooner', 'later', 'logs', 'done']);
+    expect(videos[0].id).toBe('done');
+  });
+});
+
+describe('sortLettersBySchedule', () => {
+  it('puts the soonest scheduled letter first, then log-based, then open', () => {
+    const letter = { createdAt: '2026-08-01T00:00:00.000Z', body: 'x' };
+    const letters = [
+      { ...letter, id: 'open' },
+      { ...letter, id: 'logs', lockMode: 'consistency' as const, unlockAfterLogEntries: 1 },
+      { ...letter, id: 'later', unlockDate: '2099-06-01' },
+      { ...letter, id: 'sooner', unlockDate: '2099-01-01' },
+    ];
+    expect(sortLettersBySchedule(letters, []).map((l) => l.id)).toEqual(['sooner', 'later', 'logs', 'open']);
+    const logged = [{ id: '1', createdAt: '2026-08-02T00:00:00.000Z', aligned: true, proof: '', correction: '' }];
+    expect(sortLettersBySchedule(letters, logged).map((l) => l.id)).toEqual(['sooner', 'later', 'open', 'logs']);
   });
 });
