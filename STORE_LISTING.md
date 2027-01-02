@@ -68,17 +68,7 @@ PRIVATE BY DESIGN
 Everything lives on your device. No account required, no server, no
 tracking. Back up to a file whenever you want a copy elsewhere.
 
-Face ID / Touch ID app lock, daily reminders, and eight visual themes —
-free.
-
-ALTER-XTRA (one-time unlock, no subscription)
-- Unlimited identities and habits (free tier has sensible limits)
-- Weekly pattern reports
-- Full-year activity heatmap
-- Personal insights pulled from your own data
-- All-time best streak tracking
-- Shareable progress reports
-- Every neon color theme
+Face ID / Touch ID app lock, daily reminders, and ten colour themes.
 ```
 
 ## Keywords (iOS only, 100 characters, comma-separated, not shown to users)

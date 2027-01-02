@@ -1,8 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { isThemeFree, useAlterXtra } from '../lib/entitlements';
 import { palettes, ThemeName } from '../theme/colors';
 import { useThemeControls } from '../theme/ThemeContext';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../theme/useAppTheme';
@@ -21,21 +18,18 @@ const THEMES: { key: ThemeName; label: string }[] = [
 ];
 
 export function ThemePicker() {
-  useAlterXtra();
   const styles = useThemedStyles(makeStyles);
   const { theme, setTheme } = useThemeControls();
-  const router = useRouter();
 
   return (
     <View style={styles.grid}>
       {THEMES.map(({ key, label }) => {
         const p = palettes[key];
         const selected = theme === key;
-        const free = isThemeFree(key);
         return (
           <Pressable
             key={key}
-            onPress={() => (free ? setTheme(key) : router.push('/alter-xtra'))}
+            onPress={() => setTheme(key)}
             style={[
               styles.panel,
               {
@@ -47,13 +41,13 @@ export function ThemePicker() {
               },
             ]}
             accessibilityRole="radio"
-            accessibilityState={{ checked: selected, disabled: !free }}
-            accessibilityLabel={free ? `${label} theme` : `${label} theme. Unlock with Alter-Xtra.`}
+            accessibilityState={{ checked: selected }}
+            accessibilityLabel={`${label} theme`}
           >
             <View pointerEvents="none" style={[styles.bracket, styles.bracketTL, { borderColor: p.glowStrong }]} />
             <View pointerEvents="none" style={[styles.bracket, styles.bracketBR, { borderColor: p.glowStrong }]} />
 
-            <View style={[styles.row, !free && styles.dimmed]}>
+            <View style={styles.row}>
               <View style={[styles.barTrack, { borderColor: p.borderDim }]}>
                 <View style={[styles.barFill, { backgroundColor: p.glow, width: '70%', shadowColor: p.glow, shadowOpacity: 0.8, shadowRadius: 4 }]} />
               </View>
@@ -63,9 +57,7 @@ export function ThemePicker() {
                   { borderColor: p.glow, shadowColor: p.glow, shadowOpacity: 0.6, shadowRadius: 4 },
                   selected && { backgroundColor: p.glow },
                 ]}
-              >
-                {!free && <Ionicons name="lock-closed" size={9} color={p.glow} />}
-              </View>
+              />
             </View>
 
             <Text style={[styles.label, { color: selected ? p.glowStrong : p.textSecondary, textShadowColor: p.glow, textShadowRadius: selected ? 4 : 0 }]}>{label}</Text>
@@ -103,9 +95,6 @@ const makeStyles = ({ colors, typography }: AppTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-    },
-    dimmed: {
-      opacity: 0.55,
     },
     barTrack: {
       flex: 1,

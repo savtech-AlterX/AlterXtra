@@ -93,7 +93,7 @@ export default function CreateAccount() {
     if (mode === 'add') {
       // Adding an additional identity, not finishing first-run onboarding —
       // a brand-new, empty profile.
-      if (!addIdentity(identity)) return;
+      addIdentity(identity);
       if (isProAthlete) router.push({ pathname: '/onboarding/pro-athlete-calibration', params: { mode: 'add' } });
       else router.replace('/(tabs)');
     } else {

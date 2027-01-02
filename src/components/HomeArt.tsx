@@ -22,11 +22,6 @@ const ART = {
     core: require('../../assets/home/limited-beliefs-core.png'),
     aspect: 146 / 157,
   },
-  xtra: {
-    glow: require('../../assets/home/xtra-glow.png'),
-    core: require('../../assets/home/xtra-core.png'),
-    aspect: 158 / 128,
-  },
 } as const;
 
 type Props = { name: keyof typeof ART; style?: StyleProp<ViewStyle> };

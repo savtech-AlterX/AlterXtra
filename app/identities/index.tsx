@@ -8,7 +8,6 @@ import { HudScreen } from '../../src/components/HudScreen';
 import { IdentityMarkRing } from '../../src/components/IdentityMarkRing';
 import { StackHeader } from '../../src/components/StackHeader';
 import { confirmDestructive } from '../../src/lib/confirm';
-import { FREE_IDENTITY_LIMIT, identityLimitReached } from '../../src/lib/entitlements';
 import { useAppData } from '../../src/store/AppDataContext';
 import { useAppTheme, useThemedStyles } from '../../src/theme/useAppTheme';
 import type { AppTheme } from '../../src/theme/useAppTheme';
@@ -18,9 +17,6 @@ export default function Identities() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { identities, activeIdentityId, switchActiveIdentity, deleteIdentity } = useAppData();
-  // Computed here (not read off context) so it's always current with
-  // hasAlterXtra() — see the note in AppDataContext.addIdentity.
-  const canAddIdentity = !identityLimitReached(identities.length);
 
   function selectIdentity(id: string) {
     if (id === activeIdentityId) return;
@@ -38,11 +34,7 @@ export default function Identities() {
   }
 
   function handleAdd() {
-    if (canAddIdentity) {
-      router.push({ pathname: '/onboarding/icon', params: { mode: 'add' } });
-    } else {
-      router.push('/alter-xtra');
-    }
+    router.push({ pathname: '/onboarding/icon', params: { mode: 'add' } });
   }
 
   return (
@@ -87,15 +79,9 @@ export default function Identities() {
 
       <GlowButton
         label="ADD IDENTITY"
-        icon={<Ionicons name={canAddIdentity ? 'add' : 'lock-closed'} size={16} color="#02141f" />}
+        icon={<Ionicons name="add" size={16} color="#02141f" />}
         onPress={handleAdd}
       />
-
-      {!canAddIdentity && (
-        <Text style={styles.hint}>
-          Free AlterX includes {FREE_IDENTITY_LIMIT} identity. Unlock Alter-Xtra for unlimited identities.
-        </Text>
-      )}
     </HudScreen>
   );
 }
@@ -137,13 +123,5 @@ const makeStyles = ({ colors, typography, glowShadow }: AppTheme) =>
   },
   deleteButton: {
     padding: 8,
-  },
-  hint: {
-    fontFamily: typography.bodyMuted.fontFamily,
-    fontSize: 12,
-    lineHeight: 17,
-    color: colors.textMuted,
-    textAlign: 'center',
-    marginTop: -4,
   },
 });

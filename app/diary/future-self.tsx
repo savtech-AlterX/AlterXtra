@@ -9,9 +9,7 @@ import { HudScreen } from '../../src/components/HudScreen';
 import { HudTextInput } from '../../src/components/HudTextInput';
 import { StackHeader } from '../../src/components/StackHeader';
 import { DEFAULT_UNLOCK_LOGS, LockMode, UnlockModePicker } from '../../src/components/UnlockModePicker';
-import { XtraLockedCard } from '../../src/components/XtraLockedCard';
 import { confirmDestructive } from '../../src/lib/confirm';
-import { useAlterXtra } from '../../src/lib/entitlements';
 import { isFutureSelfUnlocked, isLetterLocked, logEntriesSince, sortBySchedule, sortLettersBySchedule } from '../../src/lib/futureSelfUnlock';
 import { useAppData } from '../../src/store/AppDataContext';
 import { FutureSelfVideo, LogEntry } from '../../src/store/types';
@@ -328,7 +326,6 @@ function SealedPanel() {
 }
 
 export default function FutureSelf() {
-  const owned = useAlterXtra();
   const { data } = useAppData();
   const [mode, setMode] = useState<Mode>('letters');
 
@@ -344,19 +341,10 @@ export default function FutureSelf() {
   return (
     <HudScreen>
       <StackHeader title="FUTURE SELF" />
-      {owned ? (
-        <>
-          <ModeToggle mode={mode} onChange={setMode} />
-          {mode === 'letters' && <LettersPanel onSealed={() => setMode('sealed')} />}
-          {mode === 'video' && <VideoPanel />}
-          {mode === 'sealed' && <SealedPanel />}
-        </>
-      ) : (
-        <XtraLockedCard
-          title="Future Self"
-          body="Seal letters and record video messages to the person you're becoming — locked until the date you choose, or until you've shown up enough times to earn them."
-        />
-      )}
+      <ModeToggle mode={mode} onChange={setMode} />
+      {mode === 'letters' && <LettersPanel onSealed={() => setMode('sealed')} />}
+      {mode === 'video' && <VideoPanel />}
+      {mode === 'sealed' && <SealedPanel />}
     </HudScreen>
   );
 }

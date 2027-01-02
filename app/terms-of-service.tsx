@@ -38,7 +38,7 @@ export default function TermsOfService() {
       </Section>
 
       <Section title="Intellectual Property">
-        AlterX — its source code, design, interface, branding, and the names "AlterX" and "Alter-Xtra" — is
+        AlterX — its source code, design, interface, branding, and the name "AlterX" — is
         the proprietary property of its developer and protected by copyright and other intellectual property
         laws. Using the app gives you a limited, personal, non-transferable license to run it on your own
         device — not any right to the underlying software. You may not copy, decompile, reverse-engineer,
@@ -55,12 +55,6 @@ export default function TermsOfService() {
 
       <Section title="Age Requirement">
         AlterX is not directed at children under 13, and you must be at least 13 years old to use it.
-      </Section>
-
-      <Section title="In-App Purchases">
-        Any optional one-time unlock (Alter-Xtra) or other in-app purchase is billed and fulfilled entirely by
-        Apple's App Store or Google Play. Refunds and billing issues are handled directly by Apple or Google —
-        AlterX never processes or stores payment information.
       </Section>
 
       <Section title="No Warranty">

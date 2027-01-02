@@ -6,7 +6,6 @@ import { GlowCard } from '../src/components/GlowCard';
 import { HudScreen } from '../src/components/HudScreen';
 import { StackHeader } from '../src/components/StackHeader';
 import { confirmDestructive } from '../src/lib/confirm';
-import { habitLimitReached } from '../src/lib/entitlements';
 import { daysLeft, DELETED_SECTIONS, describeDeleted, RETENTION_DAYS } from '../src/lib/recentlyDeleted';
 import { useAppData } from '../src/store/AppDataContext';
 import { useAppTheme, useThemedStyles } from '../src/theme/useAppTheme';
@@ -17,7 +16,6 @@ export default function RecentlyDeleted() {
   const styles = useThemedStyles(makeStyles);
   const { data, restoreDeletedItem, purgeDeletedItems } = useAppData();
   const deleted = data.recentlyDeleted ?? [];
-  const habitsFull = habitLimitReached(data.habitReprograms.length);
 
   function confirmPurge(ids: string[], title: string) {
     confirmDestructive(title, 'This cannot be undone.', 'Delete', () => purgeDeletedItems(ids));
@@ -46,7 +44,6 @@ export default function RecentlyDeleted() {
             <Text style={typography.label}>{title}</Text>
             {entries.map((entry) => {
               const left = daysLeft(entry);
-              const blocked = kind === 'habitReprograms' && habitsFull;
               const name = describeDeleted(entry);
               return (
                 <GlowCard key={entry.item.id} style={styles.entry}>
@@ -56,17 +53,11 @@ export default function RecentlyDeleted() {
                   <Text style={typography.caption}>
                     {left} {left === 1 ? 'day' : 'days'} left
                   </Text>
-                  {blocked && (
-                    <Text style={typography.caption}>
-                      You're at the free habit limit. Delete a habit or unlock Alter-Xtra to restore this one.
-                    </Text>
-                  )}
                   <View style={styles.actions}>
                     <GlowButton
                       label="RESTORE"
                       variant="outline"
                       style={styles.action}
-                      disabled={blocked}
                       onPress={() => restoreDeletedItem(entry.item.id)}
                       accessibilityLabel={`Restore ${name}`}
                     />

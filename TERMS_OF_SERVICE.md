@@ -16,7 +16,7 @@ AlterX is a self-guided personal development tool. It is not therapy, counseling
 
 ## Intellectual Property
 
-AlterX — including its source code, design, user interface, branding, and the names "AlterX" and "Alter-Xtra" — is the proprietary property of its developer and is protected by copyright and other intellectual property laws. See the [LICENSE](./LICENSE) file for the full terms. Using the app gives you a limited, personal, non-transferable license to run it on your own device for your own use — it does not give you any right to the underlying software itself.
+AlterX — including its source code, design, user interface, branding, and the name "AlterX" — is the proprietary property of its developer and is protected by copyright and other intellectual property laws. See the [LICENSE](./LICENSE) file for the full terms. Using the app gives you a limited, personal, non-transferable license to run it on your own device for your own use — it does not give you any right to the underlying software itself.
 
 You may not copy, decompile, reverse-engineer, modify, redistribute, sublicense, or create derivative or competing works from AlterX's code, design, or branding, except where applicable law gives you that right despite this restriction.
 
@@ -27,10 +27,6 @@ Everything you create in AlterX — journal entries, letters, videos, photos, an
 ## Age Requirement
 
 AlterX is not directed at children under 13, and you must be at least 13 years old to use it.
-
-## In-App Purchases
-
-If AlterX offers an optional one-time unlock (Alter-Xtra) or other in-app purchases, those are billed and fulfilled entirely by Apple's App Store or Google Play. Refunds, billing disputes, and payment issues are handled directly by Apple or Google under their own terms — AlterX does not process or store payment information.
 
 ## No Warranty
 

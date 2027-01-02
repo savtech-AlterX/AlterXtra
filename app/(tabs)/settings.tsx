@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Alert, Platform, StyleSheet, Switch, Text, View } from 'react-native';
 import { CloudBackupSection } from '../../src/components/CloudBackupSection';
 import { GlowButton } from '../../src/components/GlowButton';
+import { ThemePicker } from '../../src/components/ThemePicker';
 import { GlowCard } from '../../src/components/GlowCard';
 import { CloseToHome } from '../../src/components/CloseToHome';
 import { HudScreen } from '../../src/components/HudScreen';
@@ -45,7 +46,6 @@ export default function Settings() {
     setShowGoalBarOnHome,
     setSoundEffectsEnabled,
     setAmbientSoundEnabled,
-    setPreviewAlterXtraEnabled,
     resetSettings,
   } = useSettings();
   const { resetTheme } = useThemeControls();
@@ -179,23 +179,10 @@ export default function Settings() {
         onPress={() => router.push('/recently-deleted')}
       />
 
-      {__DEV__ && (
-      <GlowCard style={styles.lockCard}>
-        <View style={styles.lockText}>
-          <Text style={typography.label}>ALTER-XTRA PREVIEW</Text>
-          <Text style={styles.lockDesc}>
-            Owner-only. Lifts every free-plan limit right now so you can see Alter-Xtra features live, before
-            real payments exist.
-          </Text>
-        </View>
-        <Switch
-          value={settings.previewAlterXtraEnabled}
-          onValueChange={setPreviewAlterXtraEnabled}
-          trackColor={{ false: colors.borderDim, true: colors.button }}
-          thumbColor={colors.textPrimary}
-        />
-      </GlowCard>
-      )}
+      <View>
+        <Text style={[typography.label, styles.themeLabel]}>COLOUR</Text>
+        <ThemePicker />
+      </View>
 
       {Platform.OS !== 'web' && (
         <GlowCard style={styles.lockCard}>
@@ -381,6 +368,9 @@ export default function Settings() {
 
 const makeStyles = ({ colors, typography, glowShadow, iconGlow }: AppTheme) =>
   StyleSheet.create({
+  themeLabel: {
+    marginBottom: 10,
+  },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',

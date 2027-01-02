@@ -31,7 +31,6 @@ import { computeActiveStreakDays } from '../lib/growth';
 import { deleteAllLocalMedia } from '../lib/localMedia';
 import { isExpired, moveToDeleted, restoreDeleted } from '../lib/recentlyDeleted';
 import { armComebackReminder } from '../lib/notifications';
-import { identityLimitReached } from '../lib/entitlements';
 
 const STORAGE_KEY = 'alterx:appData:v1';
 
@@ -84,11 +83,8 @@ type AppDataContextValue = {
   // archetype/icon/name in place ("Change Identity" in Settings) — it never
   // creates a second profile. Use addIdentity for that.
   setIdentity: (identity: Identity) => void;
-  // Creates a brand-new, empty identity profile and switches to it. Refuses
-  // (returns null) past the free-tier cap unless Alter-Xtra is unlocked —
-  // check identityLimitReached() (src/lib/entitlements.ts) first to steer
-  // the UI to the paywall instead.
-  addIdentity: (identity: Identity) => string | null;
+  // Creates a brand-new, empty identity profile and switches to it.
+  addIdentity: (identity: Identity) => string;
   switchActiveIdentity: (id: string) => void;
   deleteIdentity: (id: string) => void;
   setOnboardingDraft: (partial: Partial<OnboardingDraft>) => void;
@@ -244,12 +240,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const addIdentity = useCallback((identity: Identity): string | null => {
-    // Checked fresh against the store being updated, not a value captured at
-    // AppDataProvider's last render — hasAlterXtra() is a plain module
-    // variable (see src/lib/entitlements.ts), not React state, so a stale
-    // closure here could let someone past the cap right after it changes.
-    if (identityLimitReached(store.profiles.length)) return null;
+  const addIdentity = useCallback((identity: Identity): string => {
     const id = makeId();
     const profile = emptyIdentityProfile(id, {
       ...identity,
@@ -262,7 +253,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       profiles: [...prev.profiles, profile],
     }));
     return id;
-  }, [store.profiles.length]);
+  }, []);
 
   const switchActiveIdentity = useCallback((id: string) => {
     setStore((prev) => (prev.profiles.some((p) => p.id === id) ? { ...prev, activeIdentityId: id } : prev));

@@ -126,16 +126,6 @@ export default function Home() {
           <Text style={styles.headerLabel}>LIMITED{'\n'}BELIEFS</Text>
           <Text style={[styles.headerLabel, styles.rewiring]}>REWIRING</Text>
         </Pressable>
-        <Pressable
-          style={({ pressed }) => [styles.headerButton, styles.xtraButton, pressed && styles.pressed]}
-          onPress={() => router.push('/alter-xtra')}
-          accessibilityRole="button"
-          accessibilityLabel="Open Alter-Xtra premium membership"
-        >
-          <HomeArt name="xtra" style={styles.xtraArt} />
-          <Text style={styles.xtraTitle}>XTRA</Text>
-          <Text style={styles.xtraSubtitle}>Premium</Text>
-        </Pressable>
       </View>
 
       {showGoalBar && primaryGoal && <GoalCountdownBar goal={primaryGoal} />}
@@ -319,22 +309,6 @@ const makeStyles = ({ colors, typography }: AppTheme) => {
     },
     rewiring: {
       marginTop: 3 - HALO,
-    },
-    xtraButton: {
-      paddingTop: 8,
-    },
-    xtraArt: {
-      height: 46,
-    },
-    xtraTitle: {
-      ...heavy,
-      fontSize: 17,
-      lineHeight: 19,
-    },
-    xtraSubtitle: {
-      ...light,
-      fontSize: 13,
-      lineHeight: 16,
     },
     welcome: {
       ...light,
