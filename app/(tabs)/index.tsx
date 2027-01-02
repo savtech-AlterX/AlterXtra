@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GoalCountdownBar } from '../../src/components/GoalCountdownBar';
 import { HomeArt } from '../../src/components/HomeArt';
 import { HudScreen } from '../../src/components/HudScreen';
@@ -16,30 +17,47 @@ import type { AppTheme } from '../../src/theme/useAppTheme';
 
 const LIMITED_BELIEFS_INTRO_ENABLED = false;
 
+// Home is meant to fit one screen without scrolling. What doesn't flex is the
+// portrait and the card layout, so those are picked from the height available.
+const GOAL_BAR_SPACE = 71;
+const COMPACT_BELOW = 752;
+// Only the smallest phones with a goal bar: no room for the portrait at all.
+const TIGHT_BELOW = 634;
+const FULL_MARK = 114;
+const MIN_MARK = 48;
+// Everything on the page except the portrait, in each card layout.
+const FIXED_HEIGHT = 686;
+const FIXED_HEIGHT_COMPACT = 586;
+
 function GridCard({
   icons,
   title,
   subtitle,
+  compact,
   onPress,
 }: {
   icons: NeonGlyph[];
   title: string;
   subtitle: string;
+  compact: boolean;
   onPress: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
+  const glyphs = (
+    <View style={[styles.gridIcons, compact && styles.gridIconsCompact]}>
+      {icons.map((icon) => (
+        <NeonIcon key={icon.name} {...icon} size={compact ? 18 : 23} bright />
+      ))}
+    </View>
+  );
   return (
     <Pressable
-      style={({ pressed }) => [styles.gridCard, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.gridCard, compact && styles.gridCardCompact, pressed && styles.pressed]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${subtitle}`}
     >
-      <View style={styles.gridIcons}>
-        {icons.map((icon) => (
-          <NeonIcon key={icon.name} {...icon} size={23} bright />
-        ))}
-      </View>
+      {glyphs}
       <Text style={styles.gridTitle}>{title.toUpperCase()}</Text>
       <Text style={styles.gridSubtitle} numberOfLines={2}>
         {subtitle}
@@ -50,12 +68,23 @@ function GridCard({
 
 export default function Home() {
   const styles = useThemedStyles(makeStyles);
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { data } = useAppData();
   const { settings } = useSettings();
   const identity = data.identity;
   const activeGoals = data.goals.filter((goal) => !goal.dismissedAt && !isGoalComplete(goal));
   const primaryGoal = activeGoals.length > 0 ? activeGoals[activeGoals.length - 1] : null;
+
+  const showGoalBar = settings.showGoalBarOnHome && !!primaryGoal;
+  const available = height - insets.top - insets.bottom - (showGoalBar ? GOAL_BAR_SPACE : 0);
+  const compact = available < COMPACT_BELOW;
+  const tight = available < TIGHT_BELOW;
+  const mark = Math.max(
+    MIN_MARK,
+    Math.min(FULL_MARK, available - (compact ? FIXED_HEIGHT_COMPACT : FIXED_HEIGHT))
+  );
 
   return (
     <HudScreen style={styles.screen}>
@@ -109,13 +138,15 @@ export default function Home() {
         </Pressable>
       </View>
 
-      {settings.showGoalBarOnHome && primaryGoal && <GoalCountdownBar goal={primaryGoal} />}
+      {showGoalBar && primaryGoal && <GoalCountdownBar goal={primaryGoal} />}
 
       <View style={styles.hero}>
-        <View style={styles.heroMark}>
-          <IdentityMarkRing size={identity?.icon === 'mystery' ? 62 : 134} />
-        </View>
-        <Text style={styles.heroTitle}>LIFESTYLE{'\n'}REPROGRAMMING</Text>
+        {!tight && (
+          <View style={[styles.heroMark, { width: mark, height: mark, borderRadius: mark / 2 }]}>
+            <IdentityMarkRing size={mark * (identity?.icon === 'mystery' ? 62 / FULL_MARK : 134 / FULL_MARK)} />
+          </View>
+        )}
+        <Text style={styles.heroTitle}>LIFESTYLE{tight ? ' ' : '\n'}REPROGRAMMING</Text>
         <Text style={styles.heroTagline}>Start today’s reset</Text>
         <Pressable
           style={({ pressed }) => [styles.start, pressed && styles.pressed]}
@@ -130,55 +161,85 @@ export default function Home() {
       </View>
 
       <View style={styles.grid}>
-        <GridCard
-          icons={[{ name: 'camera-outline' }]}
-          title="Photos"
-          subtitle="Identity album"
-          onPress={() => router.push('/photos')}
-        />
-        <GridCard
-          icons={[{ name: 'book-outline' }]}
-          title="Diary"
-          subtitle="Journey reflections"
-          onPress={() => router.push('/diary/journal')}
-        />
-        <GridCard
-          icons={[{ name: 'mail-outline' }, { name: 'camera-outline' }]}
-          title="Future Self"
-          subtitle="Letters & video messages"
-          onPress={() => router.push('/diary/future-self')}
-        />
-        <GridCard
-          icons={[{ name: 'flag-outline' }]}
-          title="Goals"
-          subtitle="Objectives & steps"
-          onPress={() => router.push('/(tabs)/goals')}
-        />
-        <GridCard
-          icons={[{ family: 'material', name: 'clipboard-list-outline' }]}
-          title="Log Book"
-          subtitle="Training log"
-          onPress={() => router.push('/(tabs)/logbook')}
-        />
-        <GridCard
-          icons={[{ name: 'calendar-outline' }]}
-          title="Calendar"
-          subtitle="Your activity by day"
-          onPress={() => router.push('/calendar')}
-        />
-        <GridCard
-          icons={[{ name: 'trending-up' }]}
-          title="Growth"
-          subtitle="See how far you've come"
-          onPress={() => router.push('/growth')}
-        />
-        <GridCard
-          icons={[{ name: 'settings-outline' }]}
-          title="Settings"
-          subtitle="Lock, backup"
-          onPress={() => router.push('/(tabs)/settings')}
-        />
+        <View style={styles.gridRow}>
+          <GridCard
+            icons={[{ name: 'camera-outline' }]}
+            title="Photos"
+            subtitle="Identity album"
+            compact={compact}
+            onPress={() => router.push('/photos')}
+          />
+          <GridCard
+            icons={[{ name: 'book-outline' }]}
+            title="Diary"
+            subtitle="Journey reflections"
+            compact={compact}
+            onPress={() => router.push('/diary/journal')}
+          />
+        </View>
+        <View style={styles.gridRow}>
+          <GridCard
+            icons={[{ name: 'mail-outline' }, { name: 'camera-outline' }]}
+            title="Future Self"
+            subtitle="Letters & video messages"
+            compact={compact}
+            onPress={() => router.push('/diary/future-self')}
+          />
+          <GridCard
+            icons={[{ name: 'flag-outline' }]}
+            title="Goals"
+            subtitle="Objectives & steps"
+            compact={compact}
+            onPress={() => router.push('/(tabs)/goals')}
+          />
+        </View>
+        <View style={styles.gridRow}>
+          <GridCard
+            icons={[{ family: 'material', name: 'clipboard-list-outline' }]}
+            title="Log Book"
+            subtitle="Training log"
+            compact={compact}
+            onPress={() => router.push('/(tabs)/logbook')}
+          />
+          <GridCard
+            icons={[{ name: 'calendar-outline' }]}
+            title="Calendar"
+            subtitle="Your activity by day"
+            compact={compact}
+            onPress={() => router.push('/calendar')}
+          />
+        </View>
+        <View style={styles.gridRow}>
+          <GridCard
+            icons={[{ name: 'trending-up' }]}
+            title="Growth"
+            subtitle="See how far you've come"
+            compact={compact}
+            onPress={() => router.push('/growth')}
+          />
+          <GridCard
+            icons={[{ name: 'settings-outline' }]}
+            title="Settings"
+            subtitle="Lock, backup"
+            compact={compact}
+            onPress={() => router.push('/(tabs)/settings')}
+          />
+        </View>
       </View>
+
+      <Pressable
+        style={({ pressed }) => [styles.bin, pressed && styles.pressed]}
+        onPress={() => router.push('/recently-deleted')}
+        accessibilityRole="button"
+        accessibilityLabel="Bin, recently deleted"
+      >
+        <NeonIcon name="trash-outline" size={19} bright />
+        <Text style={styles.gridTitle}>BIN</Text>
+        <Text style={[styles.gridSubtitle, styles.binSubtitle]} numberOfLines={1}>
+          Recently deleted
+        </Text>
+        <NeonIcon name="chevron-forward" size={15} bright />
+      </Pressable>
 
       {LIMITED_BELIEFS_INTRO_ENABLED && <LimitedBeliefsIntro />}
     </HudScreen>
@@ -208,10 +269,11 @@ const makeStyles = ({ colors, typography }: AppTheme) => {
 
   return StyleSheet.create({
     screen: {
+      flexGrow: 1,
       gap: 9,
       paddingTop: 8,
       paddingHorizontal: 18,
-      paddingBottom: 18,
+      paddingBottom: 8,
     },
     pressed: {
       opacity: 0.6,
@@ -290,16 +352,13 @@ const makeStyles = ({ colors, typography }: AppTheme) => {
       ...tube,
       alignItems: 'center',
       paddingTop: 7,
-      paddingBottom: 20,
+      paddingBottom: 14,
       borderRadius: 22,
       boxShadow: `0px 0px 14px ${neonHalo(colors)}, inset 0px 0px 18px ${colors.glowDim}`,
     },
     // The portraits are opaque squares with a black margin around their ring.
     // The circle clips that margin so it can't paint over the card's border.
     heroMark: {
-      width: 114,
-      height: 114,
-      borderRadius: 57,
       overflow: 'hidden',
       alignItems: 'center',
       justifyContent: 'center',
@@ -334,28 +393,57 @@ const makeStyles = ({ colors, typography }: AppTheme) => {
       fontSize: 17,
       lineHeight: 20,
     },
+    // The rows share whatever height is left, up to a sensible card size.
     grid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
+      flexGrow: 1,
       gap: 8,
     },
-    // Two to a row: the basis is under half so the gap fits, and they grow to fill.
+    gridRow: {
+      flexDirection: 'row',
+      flexGrow: 1,
+      maxHeight: 112,
+      gap: 8,
+    },
     gridCard: {
       ...tube,
       borderWidth: 1,
-      flexBasis: '45%',
-      flexGrow: 1,
-      minHeight: 93,
-      paddingTop: 11,
-      paddingBottom: 10,
+      flex: 1,
+      justifyContent: 'center',
+      minHeight: 74,
+      paddingVertical: 6,
       paddingHorizontal: 10,
       borderRadius: 18,
       boxShadow: `0px 0px 7px ${neonHalo(colors)}, inset 0px 0px 12px ${colors.glowDim}`,
+    },
+    bin: {
+      ...tube,
+      borderWidth: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 9,
+      height: 39,
+      paddingHorizontal: 12,
+      borderRadius: 16,
+      boxShadow: `0px 0px 7px ${neonHalo(colors)}, inset 0px 0px 12px ${colors.glowDim}`,
+    },
+    binSubtitle: {
+      flex: 1,
+    },
+    gridCardCompact: {
+      minHeight: 50,
+      paddingVertical: 4,
     },
     gridIcons: {
       flexDirection: 'row',
       gap: 5,
       marginBottom: 4,
+    },
+    // Short screens: icons sit beside the title instead of above it.
+    gridIconsCompact: {
+      position: 'absolute',
+      top: 6,
+      right: 10,
+      marginBottom: 0,
     },
     gridTitle: {
       ...heavy,

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArchetypeIcon } from '../../src/components/ArchetypeIcon';
@@ -9,8 +9,25 @@ import { AppIconChoice } from '../../src/store/types';
 import { NEON } from '../../src/theme/neon';
 import { fonts } from '../../src/theme/typography';
 
-function GlowInput(props: TextInputProps) {
-  return <TextInput placeholderTextColor={NEON.placeholder} {...props} style={styles.input} />;
+type GlowInputProps = TextInputProps & { ref?: React.Ref<TextInput>; invalid?: boolean };
+
+function GlowInput({ invalid, ...props }: GlowInputProps) {
+  return (
+    <TextInput
+      placeholderTextColor={invalid ? NEON.error : NEON.placeholder}
+      {...props}
+      style={[styles.input, invalid && styles.invalid]}
+    />
+  );
+}
+
+function FieldError({ children }: { children: string }) {
+  return (
+    <View style={styles.errorRow} accessibilityLiveRegion="assertive" accessibilityRole="alert">
+      <Ionicons name="alert-circle" size={20} color={NEON.error} />
+      <Text style={styles.errorText}>{children}</Text>
+    </View>
+  );
 }
 
 export default function CreateAccount() {
@@ -27,15 +44,17 @@ export default function CreateAccount() {
   const [email, setEmail] = useState(data.onboardingDraft?.email ?? '');
   const [consent, setConsent] = useState(false);
   const [showMissing, setShowMissing] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const nameRef = useRef<TextInput>(null);
+  const nameY = useRef(0);
 
   // This screen is about one specific identity — without it, go pick one.
   if (!archetype) return <Redirect href={{ pathname: '/onboarding/identity', params: { icon, mode } }} />;
 
   const label = archetype.toUpperCase();
-  const missing = [
-    fullName.trim().length === 0 ? 'enter your name' : null,
-    consent ? null : 'tick the box',
-  ].filter(Boolean);
+  const nameMissing = fullName.trim().length === 0;
+  const nameError = showMissing && nameMissing;
+  const consentError = showMissing && !consent;
 
   // Persisted as-typed, not just on submit — a force-quit can happen while
   // the user is still on this screen, before they ever tap through.
@@ -52,9 +71,13 @@ export default function CreateAccount() {
   function stepIn() {
     if (!archetype) return;
     // The design keeps the button lit from the start, so an incomplete form
-    // says what's left instead of the tap doing nothing.
-    if (missing.length > 0) {
+    // points at what's left instead of the tap doing nothing.
+    if (nameMissing || !consent) {
       setShowMissing(true);
+      if (nameMissing) {
+        scrollRef.current?.scrollTo({ y: nameY.current, animated: true });
+        nameRef.current?.focus();
+      }
       return;
     }
     const identity = {
@@ -86,7 +109,7 @@ export default function CreateAccount() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Pressable
           style={({ pressed }) => [styles.back, pressed && styles.pressed]}
           onPress={changeIdentity}
@@ -121,15 +144,24 @@ export default function CreateAccount() {
 
         {/* Lowercase m on purpose: LCD draws it as a pointed capital M. Its
             uppercase M is a double arch that made this read as "MANE". */}
-        <Text style={styles.label} accessibilityLabel="Name">
-          NAmE
+        <Text
+          style={[styles.label, nameError && styles.labelError]}
+          onLayout={(e) => {
+            nameY.current = e.nativeEvent.layout.y;
+          }}
+          accessibilityLabel="Name, required"
+        >
+          NAmE (REQUIRED)
         </Text>
         <GlowInput
+          ref={nameRef}
+          invalid={nameError}
           placeholder="Your name"
           value={fullName}
           onChangeText={updateFullName}
-          accessibilityLabel="Name"
+          accessibilityLabel="Name, required"
         />
+        {nameError && <FieldError>Enter your name to continue</FieldError>}
 
         <Text style={[styles.label, styles.emailLabel]} accessibilityLabel="Email, optional">
           EmAIL (OPTIONAL)
@@ -154,11 +186,12 @@ export default function CreateAccount() {
           accessibilityState={{ checked: consent }}
           accessibilityLabel="I understand my data is stored only on this device"
         >
-          <View style={[styles.checkbox, consent && styles.checkboxChecked]}>
+          <View style={[styles.checkbox, consentError && styles.invalid, consent && styles.checkboxChecked]}>
             {consent && <Ionicons name="checkmark" size={16} color="#000000" />}
           </View>
           <Text style={styles.checkboxLabel}>I understand my data is stored only on this device</Text>
         </Pressable>
+        {consentError && <FieldError>Tick this box to continue</FieldError>}
 
         <Pressable
           style={({ pressed }) => [styles.button, pressed && styles.pressed]}
@@ -168,12 +201,6 @@ export default function CreateAccount() {
         >
           <Text style={styles.buttonLabel}>STEP IN AS {label}</Text>
         </Pressable>
-
-        {showMissing && missing.length > 0 && (
-          <Text style={styles.missing} accessibilityLiveRegion="polite">
-            To step in, {missing.join(' and ')}.
-          </Text>
-        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -367,12 +394,26 @@ const styles = StyleSheet.create({
     textShadowRadius: 6,
     textShadowOffset: { width: 0, height: 0 },
   },
-  missing: {
+  labelError: {
+    color: NEON.error,
+    textShadowColor: NEON.errorGlow,
+  },
+  invalid: {
+    borderWidth: 2,
+    borderColor: NEON.error,
+    boxShadow: `0 0 14px 2px ${NEON.errorGlow}`,
+  },
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginTop: 10,
+  },
+  errorText: {
+    flex: 1,
     fontFamily: fonts.bodyMedium,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: 'center',
-    color: NEON.label,
-    marginTop: 18,
+    fontSize: 16,
+    lineHeight: 21,
+    color: NEON.error,
   },
 });

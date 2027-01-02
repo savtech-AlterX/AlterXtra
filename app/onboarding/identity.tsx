@@ -22,13 +22,11 @@ function matching(text: string) {
 function IdentityRow({
   label,
   title = label,
-  tagline,
   selected,
   onPress,
 }: {
   label: string;
   title?: string;
-  tagline: string;
   selected: boolean;
   onPress: () => void;
 }) {
@@ -48,7 +46,6 @@ function IdentityRow({
       </View>
       <View style={styles.rowText}>
         <Text style={[styles.rowLabel, selected && styles.rowLabelSelected]}>{title.toUpperCase()}</Text>
-        {selected && <Text style={styles.rowTagline}>{tagline}</Text>}
       </View>
       {selected ? (
         <View style={styles.check}>
@@ -162,7 +159,6 @@ export default function ChooseIdentity() {
               <IdentityRow
                 label={typed}
                 title={selected === typed ? typed : `Create “${typed}”`}
-                tagline="Your own identity."
                 selected={selected === typed}
                 onPress={() => choose(typed, true)}
               />
@@ -171,7 +167,6 @@ export default function ChooseIdentity() {
               <IdentityRow
                 key={a.id}
                 label={a.label}
-                tagline={a.tagline}
                 selected={selected === a.label}
                 onPress={() => choose(a.label)}
               />
@@ -357,7 +352,6 @@ const styles = StyleSheet.create({
   },
   rowText: {
     flex: 1,
-    gap: 4,
   },
   rowLabel: {
     fontFamily: fonts.titleMedium,
@@ -369,12 +363,6 @@ const styles = StyleSheet.create({
     ...halo(8),
   },
   rowLabelSelected: {
-    color: NEON.title,
-  },
-  rowTagline: {
-    fontFamily: fonts.titleMedium,
-    fontSize: 11,
-    letterSpacing: 0.5,
     color: NEON.title,
   },
   check: {

@@ -11,4 +11,6 @@ export const NEON = {
   placeholder: '#5f86c4',
   fill: '#000515',
   button: '#0088f5',
+  error: '#ff6b7d',
+  errorGlow: 'rgba(255, 45, 75, 0.75)',
 } as const;
