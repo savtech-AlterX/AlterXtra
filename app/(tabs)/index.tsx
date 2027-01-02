@@ -3,7 +3,6 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GoalCountdownBar } from '../../src/components/GoalCountdownBar';
 import { HomeArt } from '../../src/components/HomeArt';
-import { HomeTabBar } from '../../src/components/HomeTabBar';
 import { HudScreen } from '../../src/components/HudScreen';
 import { IdentityMarkRing } from '../../src/components/IdentityMarkRing';
 import { NeonGlyph, NeonIcon } from '../../src/components/NeonIcon';
@@ -59,7 +58,7 @@ export default function Home() {
   const primaryGoal = activeGoals.length > 0 ? activeGoals[activeGoals.length - 1] : null;
 
   return (
-    <HudScreen style={styles.screen} footer={<HomeTabBar />}>
+    <HudScreen style={styles.screen}>
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <View style={styles.headerLeftTop}>
